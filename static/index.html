@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rihla voice guide</title>
+<meta name="description" content="Plan public transport by voice, change your mind mid-journey, and ask what the camera sees.">
+<meta name="theme-color" content="#6fd0d0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232d1233'/><path d='M7 24 16 15h9' fill='none' stroke='%23f05a3c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><circle cx='25' cy='15' r='4' fill='%236fd0d0'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Reem+Kufi:wght@500;600&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#text">Skip to message box</a>
+<svg id="map" aria-hidden="true"></svg>
+<main class="talk">
+  <header>
+    <h1>Rihla <span lang="ar" dir="rtl">رحلة</span></h1>
+    <button id="mute" type="button" aria-pressed="false">Voice on</button>
+  </header>
+  <div class="flow">
+    <div id="hello">
+      <h2>Where are you going?</h2>
+      <p>Ask out loud, or tap a station on the map. Change your mind whenever you like.</p>
+    </div>
+    <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+  </div>
+  <div id="tries" role="group" aria-label="Things to say"></div>
+  <form id="form">
+    <button id="mic" type="button" aria-pressed="false" aria-label="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+    <label class="sr" for="text">Message</label>
+    <input id="text" autocomplete="off" maxlength="400" placeholder="Say it or type it">
+    <button id="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <button id="eye" type="button" aria-expanded="false" aria-controls="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>Look around with the camera</button>
+</main>
+<section id="trip" aria-label="Your journey"></section>
+<section id="look" aria-labelledby="look-h" hidden>
+  <div class="top"><h2 id="look-h">Around you</h2><button id="look-x" type="button">Close</button></div>
+  <div class="cam" id="cam">
+    <video id="video" playsinline muted hidden></video>
+    <img id="photo" alt="The photo you chose" hidden>
+    <canvas id="boxes" aria-hidden="true"></canvas>
+    <p id="cam-empty">Turn on the camera or choose a photo, then ask about it.</p>
+  </div>
+  <div class="row">
+    <button type="button" class="main" data-ask="What is in front of me?">What is ahead?</button>
+    <button type="button" class="main" data-ask="Read the sign">Read the sign</button>
+    <button id="cam-btn" type="button">Turn on camera</button>
+    <button id="file-btn" type="button">Choose photo</button>
+    <input id="file" type="file" accept="image/*" hidden>
+  </div>
+  <p class="warn"><b>Rihla can be wrong or miss things.</b> Never rely on it to decide whether it is safe to move or cross.</p>
+  <p id="mode" class="note"></p>
+  <div id="marks"></div>
+</section>
+<p id="status" class="sr" role="status"></p>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

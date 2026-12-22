@@ -1,0 +1,118 @@
+import asyncio
+import time
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, field_validator
+
+from . import dialogue, llm, vision
+from .planner import FARES, NET, Journey, rank
+
+STATIC = Path(__file__).resolve().parent.parent / "static"
+app = FastAPI(title="Rihla")
+sessions: dict[str, dialogue.Session] = {}
+locks: dict[str, asyncio.Lock] = {}
+SESSION_HOURS, MAX_SESSIONS = 6, 500
+
+
+def session(sid: str) -> dialogue.Session:
+    now = time.time()
+    old = [k for k, v in sessions.items() if now - v.seen > SESSION_HOURS * 3600]
+    if len(sessions) >= MAX_SESSIONS and sid not in sessions:
+        old.append(min(sessions, key=lambda k: sessions[k].seen))
+    for k in old:
+        sessions.pop(k, None)
+        locks.pop(k, None)
+    s = sessions.setdefault(sid, dialogue.Session())
+    s.seen = now
+    return s
+
+
+Sid = Field(min_length=16, max_length=64, pattern=r"^[\w-]+$")
+
+
+class Say(BaseModel):
+    session: str = Sid
+    text: str = Field(min_length=1, max_length=400)
+
+
+class Found(BaseModel):
+    label: str = Field("", max_length=60)
+    text: str = Field("", max_length=300)
+    confidence: float = Field(ge=0, le=1)
+    box: list[float] = Field(min_length=4, max_length=4)
+
+    @field_validator("box")
+    @classmethod
+    def clamp(cls, v):
+        return [min(1.0, max(0.0, x)) for x in v]
+
+
+class Look(BaseModel):
+    session: str = Sid
+    question: str = Field("", max_length=400)
+    remember: str = Field("", max_length=60)
+    objects: list[Found] = Field([], max_length=60)
+    signs: list[Found] = Field([], max_length=40)
+    heading: float | None = Field(None, ge=0, le=360)
+    image: str = Field("", max_length=3_000_000)
+
+
+def leg(l):
+    return {k: getattr(l, k) for k in ("kind", "start", "end", "minutes", "line_name", "mode", "towards", "wait", "metres", "line", "start_id", "end_id")}
+
+
+def state(s: dialogue.Session) -> dict:
+    alts = []
+    if s.journey:
+        for p in ("fastest", "cheapest", "fewest changes", "least walking"):
+            j = rank(s.options, p)[0]
+            alts.append({"preference": p, "minutes": j.minutes, "fare": j.fare, "changes": j.changes, "walking": j.walking,
+                         "lines": [r.line_name for r in j.rides]})
+    return {
+        "origin": s.origin and s.origin.name, "destination": s.dest and s.dest.name, "preference": s.preference,
+        "blocked": sorted(s.blocked), "step": s.step, "options": alts,
+        "journey": s.journey and {"legs": [leg(l) for l in s.journey.legs], "minutes": s.journey.minutes, "fare": s.journey.fare,
+                                  "changes": s.journey.changes, "walking": s.journey.walking},
+        "landmarks": [{k: m[k] for k in ("name", "side", "place", "time", "bearing")} for m in s.landmarks],
+    }
+
+
+@app.get("/api/config")
+def config():
+    return {"gemini": llm.enabled(), "notice": NET["notice"]}
+
+
+@app.post("/api/say")
+async def say(body: Say):
+    s = session(body.session)
+    async with locks.setdefault(body.session, asyncio.Lock()):
+        out = await dialogue.handle(body.text, s)
+        return {**out, "state": state(s)}
+
+
+@app.post("/api/look")
+async def look(body: Look):
+    s = session(body.session)
+    async with locks.setdefault(body.session, asyncio.Lock()):
+        objects, signs, source = [o.model_dump() for o in body.objects], [g.model_dump() for g in body.signs], "device"
+        if body.image and llm.enabled() and not body.remember:
+            scene = await llm.see(body.image)
+            if scene:
+                source = "gemini"
+                ok = lambda x: len(x.box) == 4
+                objects = [Found(label=o.label.lower()[:60], confidence=min(1, max(0, o.confidence)), box=o.box).model_dump() for o in scene.objects if ok(o) and o.label]
+                signs = [Found(text=g.text[:300], confidence=min(1, max(0, g.confidence)), box=g.box).model_dump() for g in scene.signs if ok(g)]
+        reply = vision.look(s, body.question, objects, signs, body.heading, body.remember, source)
+        s.last_reply = reply
+        return {"reply": reply, "source": source, "objects": objects, "signs": vision.tidy(signs), "state": state(s)}
+
+
+@app.get("/")
+def home():
+    return FileResponse(STATIC / "index.html")
+
+
+app.mount("/static", StaticFiles(directory=STATIC), name="static")

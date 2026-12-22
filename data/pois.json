@@ -1,0 +1,1640 @@
+[
+{
+"kind": "pharmacy",
+"name": "Tariq Pharmacy",
+"lat": 25.354382,
+"lon": 55.385885
+},
+{
+"kind": "pharmacy",
+"name": "Universal Pharmacy",
+"lat": 25.35415,
+"lon": 55.384168
+},
+{
+"kind": "pharmacy",
+"name": "Millenium Pharmacy",
+"lat": 25.356108,
+"lon": 55.386902
+},
+{
+"kind": "pharmacy",
+"name": "Aster Pharmacy",
+"lat": 25.352221,
+"lon": 55.386368
+},
+{
+"kind": "pharmacy",
+"name": "Dawaa Al Usrah Pharmacy",
+"lat": 25.346515,
+"lon": 55.385502
+},
+{
+"kind": "pharmacy",
+"name": "BinSina Pharmacy;the Bedroom by Intercoil",
+"lat": 25.344862,
+"lon": 55.386139
+},
+{
+"kind": "pharmacy",
+"name": "Al Sundos Pharmacy",
+"lat": 25.355757,
+"lon": 55.381272
+},
+{
+"kind": "pharmacy",
+"name": "Life Pharmacy Hala",
+"lat": 25.354757,
+"lon": 55.386145
+},
+{
+"kind": "atm",
+"name": "Dubai Islamic Bank",
+"lat": 25.354886,
+"lon": 55.386255
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.356274,
+"lon": 55.38657
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.353659,
+"lon": 55.385827
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.353312,
+"lon": 55.384433
+},
+{
+"kind": "atm",
+"name": "Commercial Bank of Dubai",
+"lat": 25.354279,
+"lon": 55.386197
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.359272,
+"lon": 55.376356
+},
+{
+"kind": "atm",
+"name": "ADIB",
+"lat": 25.354819,
+"lon": 55.386584
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.350465,
+"lon": 55.381244
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.357751,
+"lon": 55.383757
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.351167,
+"lon": 55.386452
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.346986,
+"lon": 55.383865
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.350658,
+"lon": 55.381336
+},
+{
+"kind": "supermarket",
+"name": "Creek Supermarket",
+"lat": 25.352947,
+"lon": 55.38605
+},
+{
+"kind": "supermarket",
+"name": "Al Manama Supermarket",
+"lat": 25.354937,
+"lon": 55.386288
+},
+{
+"kind": "supermarket",
+"name": "Al Madina Supermarket",
+"lat": 25.35536,
+"lon": 55.381112
+},
+{
+"kind": "supermarket",
+"name": "Al Butain Supermarket",
+"lat": 25.354271,
+"lon": 55.383999
+},
+{
+"kind": "supermarket",
+"name": "Khat Al Madeena Supermarket - Um Altarafa Branch",
+"lat": 25.353459,
+"lon": 55.386863
+},
+{
+"kind": "supermarket",
+"name": "Dar Nouf Supermarket",
+"lat": 25.354924,
+"lon": 55.382371
+},
+{
+"kind": "supermarket",
+"name": "Sea Land Supermarket",
+"lat": 25.354413,
+"lon": 55.383826
+},
+{
+"kind": "supermarket",
+"name": "Al Fuad Grocery",
+"lat": 25.357874,
+"lon": 55.381212
+},
+{
+"kind": "cafe",
+"name": "Prince Cafe",
+"lat": 25.347172,
+"lon": 55.383357
+},
+{
+"kind": "cafe",
+"name": "an unnamed cafe",
+"lat": 25.357391,
+"lon": 55.380602
+},
+{
+"kind": "cafe",
+"name": "an unnamed cafe",
+"lat": 25.350088,
+"lon": 55.381873
+},
+{
+"kind": "cafe",
+"name": "Al Asaterr Cafeteria",
+"lat": 25.347085,
+"lon": 55.384966
+},
+{
+"kind": "cafe",
+"name": "Alaseel grill",
+"lat": 25.349359,
+"lon": 55.379009
+},
+{
+"kind": "cafe",
+"name": "Fen",
+"lat": 25.356764,
+"lon": 55.381819
+},
+{
+"kind": "cafe",
+"name": "Sasu Cafeteria",
+"lat": 25.353984,
+"lon": 55.38441
+},
+{
+"kind": "cafe",
+"name": "Sada Alsawat Cafeteria",
+"lat": 25.353166,
+"lon": 55.385712
+},
+{
+"kind": "pharmacy",
+"name": "Bin Habib Pharmacy",
+"lat": 25.272326,
+"lon": 55.316341
+},
+{
+"kind": "pharmacy",
+"name": "BinSina Pharmacy",
+"lat": 25.264568,
+"lon": 55.320747
+},
+{
+"kind": "pharmacy",
+"name": "Al Majlis Pharmacy",
+"lat": 25.260816,
+"lon": 55.320079
+},
+{
+"kind": "pharmacy",
+"name": "Yathrub Pharmacy",
+"lat": 25.269878,
+"lon": 55.315763
+},
+{
+"kind": "pharmacy",
+"name": "Al Afdhal Pharmacy",
+"lat": 25.269339,
+"lon": 55.30722
+},
+{
+"kind": "pharmacy",
+"name": "New Comsopolitan Pharmacy",
+"lat": 25.271007,
+"lon": 55.308852
+},
+{
+"kind": "pharmacy",
+"name": "Al Muteena Pharmacy",
+"lat": 25.270078,
+"lon": 55.319897
+},
+{
+"kind": "pharmacy",
+"name": "Creek Line Pharmacy",
+"lat": 25.266693,
+"lon": 55.307912
+},
+{
+"kind": "atm",
+"name": "Al Masaraf",
+"lat": 25.263605,
+"lon": 55.312511
+},
+{
+"kind": "atm",
+"name": "ADCB",
+"lat": 25.271908,
+"lon": 55.316342
+},
+{
+"kind": "atm",
+"name": "Mashreq Bank",
+"lat": 25.27268,
+"lon": 55.31581
+},
+{
+"kind": "atm",
+"name": "RAK bank",
+"lat": 25.273132,
+"lon": 55.317615
+},
+{
+"kind": "atm",
+"name": "Union National Bank",
+"lat": 25.270118,
+"lon": 55.321543
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.269038,
+"lon": 55.317295
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.265923,
+"lon": 55.312542
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.26806,
+"lon": 55.316925
+},
+{
+"kind": "toilet",
+"name": "Traditional Souq",
+"lat": 25.273827,
+"lon": 55.310368
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.269089,
+"lon": 55.317327
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.26742,
+"lon": 55.318132
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.262903,
+"lon": 55.307193
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.269565,
+"lon": 55.311948
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.266636,
+"lon": 55.311971
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.261685,
+"lon": 55.312872
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.258829,
+"lon": 55.310414
+},
+{
+"kind": "supermarket",
+"name": "Haneefa Supermarket",
+"lat": 25.268614,
+"lon": 55.313746
+},
+{
+"kind": "supermarket",
+"name": "Oureef Supermarket",
+"lat": 25.273173,
+"lon": 55.315392
+},
+{
+"kind": "supermarket",
+"name": "Al Madina Supermarket",
+"lat": 25.274245,
+"lon": 55.307564
+},
+{
+"kind": "supermarket",
+"name": "Al Madena Supermarket",
+"lat": 25.268888,
+"lon": 55.313467
+},
+{
+"kind": "supermarket",
+"name": "Al Madina Supermarket",
+"lat": 25.262233,
+"lon": 55.320079
+},
+{
+"kind": "supermarket",
+"name": "an unnamed supermarket",
+"lat": 25.273067,
+"lon": 55.309932
+},
+{
+"kind": "supermarket",
+"name": "Al Khanjari Grocery",
+"lat": 25.27247,
+"lon": 55.315213
+},
+{
+"kind": "supermarket",
+"name": "Aswaaq",
+"lat": 25.265292,
+"lon": 55.321878
+},
+{
+"kind": "cafe",
+"name": "Sip & Talk",
+"lat": 25.27233,
+"lon": 55.309126
+},
+{
+"kind": "cafe",
+"name": "Thalasheri Cafeteria",
+"lat": 25.273868,
+"lon": 55.311633
+},
+{
+"kind": "cafe",
+"name": "Imperial Cafeteria",
+"lat": 25.268057,
+"lon": 55.313995
+},
+{
+"kind": "cafe",
+"name": "Cafeteria Appetite Way",
+"lat": 25.268884,
+"lon": 55.313958
+},
+{
+"kind": "cafe",
+"name": "Starbucks",
+"lat": 25.267017,
+"lon": 55.317096
+},
+{
+"kind": "cafe",
+"name": "Arasco Coffee",
+"lat": 25.263578,
+"lon": 55.312294
+},
+{
+"kind": "cafe",
+"name": "All the Perks (Espresso Coffee)",
+"lat": 25.268946,
+"lon": 55.317395
+},
+{
+"kind": "cafe",
+"name": "Al Magheeb Cafeteria",
+"lat": 25.272176,
+"lon": 55.312399
+},
+{
+"kind": "pharmacy",
+"name": "AL Kamali Pharmacy",
+"lat": 25.267971,
+"lon": 55.29604
+},
+{
+"kind": "pharmacy",
+"name": "Ras Al Khor Pharmacy",
+"lat": 25.266314,
+"lon": 55.295673
+},
+{
+"kind": "pharmacy",
+"name": "Al Rafah Pharmacy",
+"lat": 25.263603,
+"lon": 55.290919
+},
+{
+"kind": "pharmacy",
+"name": "Aster Pharmacy",
+"lat": 25.25892,
+"lon": 55.296684
+},
+{
+"kind": "pharmacy",
+"name": "Al Ghubaiba Pharmacy",
+"lat": 25.2621,
+"lon": 55.287981
+},
+{
+"kind": "pharmacy",
+"name": "Atlas Healthcare Pharmacy",
+"lat": 25.259125,
+"lon": 55.290324
+},
+{
+"kind": "pharmacy",
+"name": "Buniyad",
+"lat": 25.25984,
+"lon": 55.294634
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.266433,
+"lon": 55.288109
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.26634,
+"lon": 55.294632
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.261856,
+"lon": 55.281709
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.264176,
+"lon": 55.294896
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.268794,
+"lon": 55.289899
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.266481,
+"lon": 55.293199
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.262461,
+"lon": 55.293825
+},
+{
+"kind": "supermarket",
+"name": "Madhoor Supermarket",
+"lat": 25.262011,
+"lon": 55.296234
+},
+{
+"kind": "supermarket",
+"name": "Viva Supermarket",
+"lat": 25.257456,
+"lon": 55.286185
+},
+{
+"kind": "supermarket",
+"name": "West Zone Supermarket",
+"lat": 25.259158,
+"lon": 55.28846
+},
+{
+"kind": "supermarket",
+"name": "Al Adil",
+"lat": 25.260699,
+"lon": 55.292873
+},
+{
+"kind": "supermarket",
+"name": "Al Ghubaiba Grocery",
+"lat": 25.261973,
+"lon": 55.288181
+},
+{
+"kind": "supermarket",
+"name": "Rawadi Grocery",
+"lat": 25.261669,
+"lon": 55.292533
+},
+{
+"kind": "supermarket",
+"name": "Al Mashoor Mini Mart",
+"lat": 25.260185,
+"lon": 55.289679
+},
+{
+"kind": "supermarket",
+"name": "Al Fala Grocery",
+"lat": 25.260584,
+"lon": 55.293486
+},
+{
+"kind": "cafe",
+"name": "Al Obaid Cafeteria",
+"lat": 25.264816,
+"lon": 55.295185
+},
+{
+"kind": "cafe",
+"name": "Shaker New Cafeteria",
+"lat": 25.266386,
+"lon": 55.295775
+},
+{
+"kind": "cafe",
+"name": "Treat Corner",
+"lat": 25.259172,
+"lon": 55.29424
+},
+{
+"kind": "cafe",
+"name": "an unnamed cafe",
+"lat": 25.269268,
+"lon": 55.295893
+},
+{
+"kind": "cafe",
+"name": "an unnamed cafe",
+"lat": 25.270007,
+"lon": 55.29641
+},
+{
+"kind": "pharmacy",
+"name": "New Alia Pharmacy",
+"lat": 25.255732,
+"lon": 55.326556
+},
+{
+"kind": "pharmacy",
+"name": "Al Rawda Pharmacy",
+"lat": 25.259528,
+"lon": 55.327224
+},
+{
+"kind": "pharmacy",
+"name": "Green Apples Pharmacy",
+"lat": 25.261916,
+"lon": 55.32746
+},
+{
+"kind": "pharmacy",
+"name": "GMC Pharmacy",
+"lat": 25.26025,
+"lon": 55.332204
+},
+{
+"kind": "pharmacy",
+"name": "BinSina",
+"lat": 25.255348,
+"lon": 55.3299
+},
+{
+"kind": "pharmacy",
+"name": "an unnamed pharmacy",
+"lat": 25.252833,
+"lon": 55.333934
+},
+{
+"kind": "pharmacy",
+"name": "an unnamed pharmacy",
+"lat": 25.262369,
+"lon": 55.325308
+},
+{
+"kind": "pharmacy",
+"name": "Life",
+"lat": 25.262489,
+"lon": 55.32741
+},
+{
+"kind": "atm",
+"name": "Mashreq",
+"lat": 25.261707,
+"lon": 55.332599
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.253158,
+"lon": 55.331655
+},
+{
+"kind": "atm",
+"name": "NBAD",
+"lat": 25.260701,
+"lon": 55.330741
+},
+{
+"kind": "atm",
+"name": "Dubai Islamic Bank",
+"lat": 25.255905,
+"lon": 55.331019
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.259616,
+"lon": 55.330951
+},
+{
+"kind": "supermarket",
+"name": "Best Way Supermarket",
+"lat": 25.254129,
+"lon": 55.32794
+},
+{
+"kind": "supermarket",
+"name": "Saba Supermarket",
+"lat": 25.260942,
+"lon": 55.325121
+},
+{
+"kind": "supermarket",
+"name": "Everyday Supermarket",
+"lat": 25.260002,
+"lon": 55.323617
+},
+{
+"kind": "supermarket",
+"name": "New Happyland Supermarket",
+"lat": 25.26033,
+"lon": 55.330494
+},
+{
+"kind": "supermarket",
+"name": "New Era Supermarket",
+"lat": 25.260325,
+"lon": 55.323168
+},
+{
+"kind": "supermarket",
+"name": "West Zone Supermarket",
+"lat": 25.260348,
+"lon": 55.322782
+},
+{
+"kind": "supermarket",
+"name": "Green house",
+"lat": 25.257251,
+"lon": 55.331564
+},
+{
+"kind": "supermarket",
+"name": "Abdulah Ali Rahmad",
+"lat": 25.262336,
+"lon": 55.327276
+},
+{
+"kind": "cafe",
+"name": "Al Falamanki Cafe",
+"lat": 25.257777,
+"lon": 55.336773
+},
+{
+"kind": "cafe",
+"name": "Lanterne Café",
+"lat": 25.260623,
+"lon": 55.324569
+},
+{
+"kind": "cafe",
+"name": "Digdga Tea Stall",
+"lat": 25.262356,
+"lon": 55.327236
+},
+{
+"kind": "cafe",
+"name": "Zagareed Cafeteria",
+"lat": 25.260949,
+"lon": 55.329841
+},
+{
+"kind": "cafe",
+"name": "Starbucks",
+"lat": 25.257954,
+"lon": 55.32699
+},
+{
+"kind": "cafe",
+"name": "Al Dahleez",
+"lat": 25.252845,
+"lon": 55.337124
+},
+{
+"kind": "cafe",
+"name": "next level",
+"lat": 25.253673,
+"lon": 55.328813
+},
+{
+"kind": "cafe",
+"name": "açai spot",
+"lat": 25.253671,
+"lon": 55.328728
+},
+{
+"kind": "pharmacy",
+"name": "Community Pharmacy",
+"lat": 25.27713,
+"lon": 55.348177
+},
+{
+"kind": "pharmacy",
+"name": "Aster Pharmacy",
+"lat": 25.280461,
+"lon": 55.351747
+},
+{
+"kind": "pharmacy",
+"name": "Nile Pharmacy",
+"lat": 25.277467,
+"lon": 55.339374
+},
+{
+"kind": "pharmacy",
+"name": "Royal Mamzar Pharmacy",
+"lat": 25.280123,
+"lon": 55.353296
+},
+{
+"kind": "pharmacy",
+"name": "Jenanah Pharmacy",
+"lat": 25.281827,
+"lon": 55.353279
+},
+{
+"kind": "pharmacy",
+"name": "an unnamed pharmacy",
+"lat": 25.276665,
+"lon": 55.346155
+},
+{
+"kind": "pharmacy",
+"name": "LIFE",
+"lat": 25.281281,
+"lon": 55.352606
+},
+{
+"kind": "pharmacy",
+"name": "an unnamed pharmacy",
+"lat": 25.277494,
+"lon": 55.339132
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.2792,
+"lon": 55.347882
+},
+{
+"kind": "atm",
+"name": "Abu Dhabi Islamic Bank",
+"lat": 25.278585,
+"lon": 55.344444
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.276841,
+"lon": 55.347765
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.277374,
+"lon": 55.349296
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.277438,
+"lon": 55.348579
+},
+{
+"kind": "atm",
+"name": "Dubai Islamic Bank",
+"lat": 25.279808,
+"lon": 55.344183
+},
+{
+"kind": "supermarket",
+"name": "Shaklan Supermarket",
+"lat": 25.279193,
+"lon": 55.347904
+},
+{
+"kind": "supermarket",
+"name": "Baqer Mohebi Supermarket - Abu Hail",
+"lat": 25.277797,
+"lon": 55.350707
+},
+{
+"kind": "supermarket",
+"name": "Orchid Fresh Supermarket",
+"lat": 25.279625,
+"lon": 55.351748
+},
+{
+"kind": "supermarket",
+"name": "Al Dar Al Supermarket",
+"lat": 25.280477,
+"lon": 55.349983
+},
+{
+"kind": "supermarket",
+"name": "Three Star",
+"lat": 25.281278,
+"lon": 55.350078
+},
+{
+"kind": "supermarket",
+"name": "Saif Al Madina",
+"lat": 25.280457,
+"lon": 55.342414
+},
+{
+"kind": "supermarket",
+"name": "Thai Corner General Trading LLC",
+"lat": 25.277771,
+"lon": 55.350298
+},
+{
+"kind": "supermarket",
+"name": "Al Qashimi Super Market",
+"lat": 25.28081,
+"lon": 55.352808
+},
+{
+"kind": "cafe",
+"name": "Snapo Cafe",
+"lat": 25.278246,
+"lon": 55.351989
+},
+{
+"kind": "cafe",
+"name": "Instagram Cafe",
+"lat": 25.278291,
+"lon": 55.352041
+},
+{
+"kind": "cafe",
+"name": "OzOn Cafe",
+"lat": 25.278199,
+"lon": 55.351934
+},
+{
+"kind": "cafe",
+"name": "Charleston Cafe",
+"lat": 25.278496,
+"lon": 55.352298
+},
+{
+"kind": "cafe",
+"name": "Night Moon Cafe",
+"lat": 25.281014,
+"lon": 55.353066
+},
+{
+"kind": "cafe",
+"name": "Al Feshawi Cafe",
+"lat": 25.282545,
+"lon": 55.353383
+},
+{
+"kind": "cafe",
+"name": "For You Cafe",
+"lat": 25.278757,
+"lon": 55.347938
+},
+{
+"kind": "cafe",
+"name": "Esh Esh Cafe & Cafeteria",
+"lat": 25.281108,
+"lon": 55.353172
+},
+{
+"kind": "pharmacy",
+"name": "Life Pharmacy",
+"lat": 25.274348,
+"lon": 55.367986
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.273638,
+"lon": 55.366247
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.277988,
+"lon": 55.361949
+},
+{
+"kind": "supermarket",
+"name": "Shaklan Supermarket - Mamzar Center",
+"lat": 25.280297,
+"lon": 55.353498
+},
+{
+"kind": "supermarket",
+"name": "AL Majaz Supermarket",
+"lat": 25.284478,
+"lon": 55.355094
+},
+{
+"kind": "supermarket",
+"name": "Meliros Supermarket",
+"lat": 25.282876,
+"lon": 55.354755
+},
+{
+"kind": "supermarket",
+"name": "Lulu Hypermarket",
+"lat": 25.279063,
+"lon": 55.362394
+},
+{
+"kind": "supermarket",
+"name": "ZOOM",
+"lat": 25.274328,
+"lon": 55.368268
+},
+{
+"kind": "supermarket",
+"name": "Talal Al Madeena",
+"lat": 25.283725,
+"lon": 55.355874
+},
+{
+"kind": "supermarket",
+"name": "ZOOM",
+"lat": 25.273649,
+"lon": 55.366325
+},
+{
+"kind": "supermarket",
+"name": "Shaklan Market",
+"lat": 25.275565,
+"lon": 55.368347
+},
+{
+"kind": "cafe",
+"name": "Al Amaken Cafe & Restaurant",
+"lat": 25.285701,
+"lon": 55.360077
+},
+{
+"kind": "cafe",
+"name": "Al Khwali Cafe",
+"lat": 25.285424,
+"lon": 55.358159
+},
+{
+"kind": "cafe",
+"name": "Wadi Al Reem Cafe",
+"lat": 25.285229,
+"lon": 55.358089
+},
+{
+"kind": "cafe",
+"name": "4 o' Clock",
+"lat": 25.278083,
+"lon": 55.362013
+},
+{
+"kind": "cafe",
+"name": "Kanaka Specialty Coffee & Roastery",
+"lat": 25.280244,
+"lon": 55.353435
+},
+{
+"kind": "pharmacy",
+"name": "Aster Pharmacy",
+"lat": 25.255515,
+"lon": 55.397113
+},
+{
+"kind": "atm",
+"name": "ADCB ATM",
+"lat": 25.255447,
+"lon": 55.397846
+},
+{
+"kind": "supermarket",
+"name": "Emirates Co-operative Society",
+"lat": 25.255158,
+"lon": 55.397128
+},
+{
+"kind": "supermarket",
+"name": "Al Wafa",
+"lat": 25.25847,
+"lon": 55.402893
+},
+{
+"kind": "cafe",
+"name": "World Cup",
+"lat": 25.258488,
+"lon": 55.402747
+},
+{
+"kind": "pharmacy",
+"name": "Aster Pharmacy",
+"lat": 25.24775,
+"lon": 55.302645
+},
+{
+"kind": "pharmacy",
+"name": "Aster Pharmacy",
+"lat": 25.256484,
+"lon": 55.300385
+},
+{
+"kind": "pharmacy",
+"name": "Al Anber Pharmacy",
+"lat": 25.257763,
+"lon": 55.298992
+},
+{
+"kind": "pharmacy",
+"name": "Life Pharmacy",
+"lat": 25.25132,
+"lon": 55.302642
+},
+{
+"kind": "pharmacy",
+"name": "Amigo Pharmacy",
+"lat": 25.247526,
+"lon": 55.302522
+},
+{
+"kind": "pharmacy",
+"name": "Four Seasons Pharmacy",
+"lat": 25.248179,
+"lon": 55.30687
+},
+{
+"kind": "pharmacy",
+"name": "Nice Life Pharmacy",
+"lat": 25.251268,
+"lon": 55.309194
+},
+{
+"kind": "atm",
+"name": "Standard Chartered ATM",
+"lat": 25.262567,
+"lon": 55.297311
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.252348,
+"lon": 55.30445
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.257254,
+"lon": 55.299957
+},
+{
+"kind": "atm",
+"name": "Union National Bank",
+"lat": 25.255187,
+"lon": 55.302915
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.255457,
+"lon": 55.311297
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.261611,
+"lon": 55.308334
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.258174,
+"lon": 55.298575
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.251477,
+"lon": 55.303895
+},
+{
+"kind": "supermarket",
+"name": "Star Kadooli Supermarket",
+"lat": 25.253313,
+"lon": 55.30498
+},
+{
+"kind": "supermarket",
+"name": "Al Musalall Grocery",
+"lat": 25.247871,
+"lon": 55.302777
+},
+{
+"kind": "supermarket",
+"name": "Al Shuwaihi Grocery",
+"lat": 25.260521,
+"lon": 55.304405
+},
+{
+"kind": "supermarket",
+"name": "Bright Grocery",
+"lat": 25.253168,
+"lon": 55.304275
+},
+{
+"kind": "supermarket",
+"name": "Shams Al Madeena",
+"lat": 25.251414,
+"lon": 55.303799
+},
+{
+"kind": "supermarket",
+"name": "Families",
+"lat": 25.255173,
+"lon": 55.301779
+},
+{
+"kind": "supermarket",
+"name": "Allday Fresh",
+"lat": 25.247982,
+"lon": 55.297902
+},
+{
+"kind": "supermarket",
+"name": "Khalefaah Grocery",
+"lat": 25.249802,
+"lon": 55.302822
+},
+{
+"kind": "cafe",
+"name": "Walkers Cafe",
+"lat": 25.249561,
+"lon": 55.307217
+},
+{
+"kind": "cafe",
+"name": "Silver Beach Cafe",
+"lat": 25.257735,
+"lon": 55.311575
+},
+{
+"kind": "cafe",
+"name": "FiLLi Café",
+"lat": 25.249451,
+"lon": 55.303452
+},
+{
+"kind": "cafe",
+"name": "Taste Town",
+"lat": 25.253948,
+"lon": 55.305427
+},
+{
+"kind": "cafe",
+"name": "Beans & Cream",
+"lat": 25.250216,
+"lon": 55.304548
+},
+{
+"kind": "cafe",
+"name": "Mumbai Spices",
+"lat": 25.249473,
+"lon": 55.310224
+},
+{
+"kind": "cafe",
+"name": "Go Sip",
+"lat": 25.256726,
+"lon": 55.29873
+},
+{
+"kind": "cafe",
+"name": "Bubee",
+"lat": 25.253851,
+"lon": 55.302676
+},
+{
+"kind": "pharmacy",
+"name": "Supercare Pharmacy",
+"lat": 25.191187,
+"lon": 55.281735
+},
+{
+"kind": "pharmacy",
+"name": "Life Pharmacy",
+"lat": 25.203273,
+"lon": 55.275292
+},
+{
+"kind": "atm",
+"name": "United Arab Bank ATM",
+"lat": 25.196657,
+"lon": 55.277949
+},
+{
+"kind": "atm",
+"name": "Emirates Islamic ATM",
+"lat": 25.197453,
+"lon": 55.27984
+},
+{
+"kind": "atm",
+"name": "First Abu Dhabi Bank ATM FAB",
+"lat": 25.197773,
+"lon": 55.279056
+},
+{
+"kind": "atm",
+"name": "RAK Bank ATM",
+"lat": 25.192662,
+"lon": 55.285255
+},
+{
+"kind": "atm",
+"name": "Mashreq",
+"lat": 25.198915,
+"lon": 55.278157
+},
+{
+"kind": "atm",
+"name": "Dubai Islamic Bank",
+"lat": 25.197639,
+"lon": 55.274355
+},
+{
+"kind": "atm",
+"name": "Dubai Islamic Bank",
+"lat": 25.197979,
+"lon": 55.279085
+},
+{
+"kind": "atm",
+"name": "HSBC",
+"lat": 25.200689,
+"lon": 55.274942
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.190964,
+"lon": 55.274803
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.195095,
+"lon": 55.273876
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.197155,
+"lon": 55.278374
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.193217,
+"lon": 55.282147
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.199835,
+"lon": 55.274569
+},
+{
+"kind": "toilet",
+"name": "مول دبي حمامات +تواليت",
+"lat": 25.19889,
+"lon": 55.277932
+},
+{
+"kind": "supermarket",
+"name": "Al Maya Supermarket",
+"lat": 25.20352,
+"lon": 55.275538
+},
+{
+"kind": "supermarket",
+"name": "Booba",
+"lat": 25.196676,
+"lon": 55.278269
+},
+{
+"kind": "supermarket",
+"name": "Circle K",
+"lat": 25.190937,
+"lon": 55.272147
+},
+{
+"kind": "supermarket",
+"name": "Spinneys",
+"lat": 25.192449,
+"lon": 55.272866
+},
+{
+"kind": "supermarket",
+"name": "Carrefour Express",
+"lat": 25.190843,
+"lon": 55.281385
+},
+{
+"kind": "supermarket",
+"name": "Spinneys",
+"lat": 25.204723,
+"lon": 55.275561
+},
+{
+"kind": "cafe",
+"name": "Hakoora Cafe Difc",
+"lat": 25.203742,
+"lon": 55.275427
+},
+{
+"kind": "cafe",
+"name": "Grand Cafe",
+"lat": 25.199159,
+"lon": 55.276658
+},
+{
+"kind": "cafe",
+"name": "Apricot cafe",
+"lat": 25.191248,
+"lon": 55.278356
+},
+{
+"kind": "cafe",
+"name": "Cafe Blanc",
+"lat": 25.195785,
+"lon": 55.278366
+},
+{
+"kind": "cafe",
+"name": "المزة هاوس",
+"lat": 25.192712,
+"lon": 55.279364
+},
+{
+"kind": "cafe",
+"name": "Pawdy neighbours",
+"lat": 25.191027,
+"lon": 55.278099
+},
+{
+"kind": "cafe",
+"name": "Kriskos",
+"lat": 25.19966,
+"lon": 55.273479
+},
+{
+"kind": "cafe",
+"name": "At.Mosphere Burj Khalifa",
+"lat": 25.197148,
+"lon": 55.274096
+},
+{
+"kind": "pharmacy",
+"name": "Modern Al Falah Pharmacy",
+"lat": 25.114216,
+"lon": 55.19319
+},
+{
+"kind": "pharmacy",
+"name": "Ihn Rehd Modern Pharmacy",
+"lat": 25.11517,
+"lon": 55.194134
+},
+{
+"kind": "pharmacy",
+"name": "Health First Pharmacy",
+"lat": 25.116066,
+"lon": 55.206437
+},
+{
+"kind": "pharmacy",
+"name": "Health First Pharmacy",
+"lat": 25.114797,
+"lon": 55.203786
+},
+{
+"kind": "pharmacy",
+"name": "Life",
+"lat": 25.114896,
+"lon": 55.194791
+},
+{
+"kind": "pharmacy",
+"name": "Life",
+"lat": 25.11374,
+"lon": 55.192967
+},
+{
+"kind": "pharmacy",
+"name": "Life Real 10",
+"lat": 25.116234,
+"lon": 55.206167
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.113176,
+"lon": 55.195048
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.117653,
+"lon": 55.198972
+},
+{
+"kind": "atm",
+"name": "an unnamed atm",
+"lat": 25.122311,
+"lon": 55.205237
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.118061,
+"lon": 55.201645
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.118887,
+"lon": 55.200685
+},
+{
+"kind": "toilet",
+"name": "an unnamed toilet",
+"lat": 25.11894,
+"lon": 55.199266
+},
+{
+"kind": "supermarket",
+"name": "Al Madina Supermarket",
+"lat": 25.114049,
+"lon": 55.193388
+},
+{
+"kind": "supermarket",
+"name": "Al Rayan Supermarket",
+"lat": 25.114277,
+"lon": 55.194968
+},
+{
+"kind": "supermarket",
+"name": "West Zone Supermarket",
+"lat": 25.113394,
+"lon": 55.205393
+},
+{
+"kind": "supermarket",
+"name": "West Zone Fresh Supermarket",
+"lat": 25.115067,
+"lon": 55.205125
+},
+{
+"kind": "supermarket",
+"name": "Blueberry Minimart",
+"lat": 25.11568,
+"lon": 55.202964
+},
+{
+"kind": "supermarket",
+"name": "Happy Sky Grocery",
+"lat": 25.115149,
+"lon": 55.202717
+},
+{
+"kind": "supermarket",
+"name": "Helal Albarsha Grocery",
+"lat": 25.116999,
+"lon": 55.203846
+},
+{
+"kind": "supermarket",
+"name": "Al Rasafa Grocery",
+"lat": 25.113539,
+"lon": 55.194392
+},
+{
+"kind": "cafe",
+"name": "Tikka Cafe",
+"lat": 25.114532,
+"lon": 55.200821
+},
+{
+"kind": "cafe",
+"name": "Filli Cafe",
+"lat": 25.116981,
+"lon": 55.196495
+},
+{
+"kind": "cafe",
+"name": "Hotspot Cafe",
+"lat": 25.117451,
+"lon": 55.195363
+},
+{
+"kind": "cafe",
+"name": "Starbucks",
+"lat": 25.119045,
+"lon": 55.200991
+},
+{
+"kind": "cafe",
+"name": "Cinnabon and Seattle‘s best Coffee",
+"lat": 25.118783,
+"lon": 55.198884
+},
+{
+"kind": "cafe",
+"name": "Starbucks",
+"lat": 25.117303,
+"lon": 55.198984
+},
+{
+"kind": "cafe",
+"name": "Costa Coffee",
+"lat": 25.117274,
+"lon": 55.198767
+},
+{
+"kind": "cafe",
+"name": "Jamaica Blue",
+"lat": 25.117711,
+"lon": 55.195862
+}
+]
