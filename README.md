@@ -2,6 +2,8 @@
 
 A voice guide for getting around by public transport. *Rihla* is Arabic for "journey", and the name of Ibn Battuta's travel book.
 
+**Try it live: [rihla-3eph.onrender.com](https://rihla-3eph.onrender.com)** (the first visit can take about a minute while the free server wakes up)
+
 It plans a journey, keeps up when plans change, and uses the camera to describe what is nearby and read signs. The two halves share one memory: when you read a bus sign, Rihla checks it against the journey you are on.
 
 > **You:** Find me the cheapest way to reach Dubai Mall from Sharjah, and explain where I need to change buses.
