@@ -6,35 +6,69 @@ const session = newId();
 let config = { gemini: false }, muted = false, heading = null, source = null, busy = false, state = null;
 
 // ---------- voice out ----------
+const synth = window.speechSynthesis;
+const TTS = !!synth && typeof window.SpeechSynthesisUtterance === "function";
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!TTS) muted = true;
+
 function speak(text) {
-  if (muted || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (muted || !TTS) return;
+  synth.cancel();
   // Short sentences: some browsers cut off long utterances.
   for (const part of text.match(/[^.?!]+[.?!]*\s*/g) || [text]) {
     const u = new SpeechSynthesisUtterance(part);
     u.lang = "en-GB";
-    speechSynthesis.speak(u);
+    synth.speak(u);
   }
 }
-const hush = () => window.speechSynthesis?.cancel();
+const hush = () => { if (TTS) synth.cancel(); };
 $("mute").onclick = () => {
   muted = !muted; hush();
-  $("mute").setAttribute("aria-pressed", muted);
+  $("mute").setAttribute("aria-pressed", String(!muted));
   $("mute").textContent = muted ? "Voice off" : "Voice on";
 };
+if (!TTS) {
+  $("mute").disabled = true;
+  $("mute").textContent = "Voice off";
+  $("mute").setAttribute("aria-pressed", "false");
+  $("mute").setAttribute("aria-label", "Spoken replies are not supported in this browser");
+}
 
 // ---------- voice in ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function setNote(text) {
+  const note = $("voice-note");
+  note.textContent = text || "";
+  note.hidden = !text;
+}
+const unsupported = [];
+if (!SR) unsupported.push("Voice input is not supported in this browser. Type your message instead. Typing does everything speaking does.");
+if (!TTS) unsupported.push("Spoken replies are not supported in this browser. Replies show as text.");
+if (unsupported.length) setNote(unsupported.join(" "));
+if (!SR) {
+  $("mic").disabled = true;
+  $("mic").setAttribute("aria-label", "Voice input is not supported in this browser");
+}
+
 let rec = null;
 function micState(on) {
-  $("mic").setAttribute("aria-pressed", on);
-  $("mic").setAttribute("aria-label", on ? "Stop listening" : "Speak");
+  $("mic").setAttribute("aria-pressed", String(on));
+  $("mic").setAttribute("aria-label", on ? "Stop listening" : "Speak your message");
   $("text").placeholder = on ? "Listening…" : "Say it or type it";
+}
+function micMessage(error) {
+  if (error === "not-allowed" || error === "service-not-allowed")
+    return "The microphone is blocked. Allow microphone access in your browser's site settings, or type your message below.";
+  if (error === "audio-capture") return "I couldn't find a microphone. Check that one is connected, or type your message below.";
+  if (error === "network") return "Speech recognition isn't reachable from this browser. Type your message, or open Rihla in Chrome or Edge.";
+  return "I didn't hear anything. Press Speak and try again, or type your message below.";
 }
 function listen() {
   hush();                                   // speaking over Rihla interrupts it
-  if (rec) { rec.stop(); return; }
-  if (!SR) return add("it", "This browser can't listen. Use Chrome, Edge or Safari, or type your message below.");
+  if (rec) { try { rec.stop(); } catch { /* already stopping */ } return; }
+  if (!SR) {
+    const text = "Voice input is not supported in this browser. Type your message instead.";
+    setNote(text); add("it", text, true); return;
+  }
   rec = new SR();
   rec.lang = "en-GB"; rec.interimResults = true;
   let final = "", failed = "";
@@ -49,15 +83,19 @@ function listen() {
     $("text").value = "";
     if (final) return ask(final);
     if (failed === "aborted") return;
-    add("it", failed === "not-allowed" ? "The microphone is blocked. Allow it in the browser's site settings, or type your message."
-      : failed === "network" ? "Speech recognition isn't reachable from this browser. Type your message, or open Rihla in Chrome or Edge."
-      : "I didn't hear anything. Press Speak and try again.", true);
+    add("it", micMessage(failed), true);
   };
-  try { rec.start(); micState(true); } catch { rec = null; micState(false); }
+  try { rec.start(); micState(true); }
+  catch {
+    rec = null; micState(false);
+    add("it", "I couldn't start listening. Check microphone access, or type your message below.", true);
+  }
 }
 $("mic").onclick = listen;
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") hush();
+  if (e.key === "Escape" && !$("look").hidden && e.target.closest?.("#look")) closeLook();
+  if (e.code === "Space" && !e.repeat && !SR) return;
   if (e.code === "Space" && !e.repeat && (e.target === document.body || e.target === $("log"))) { e.preventDefault(); listen(); }
 });
 
@@ -69,69 +107,97 @@ function add(who, text, aloud = false) {
   if (steps) p.append(el("details", {}, el("summary", { textContent: "Read the steps" }), el("p", { textContent: steps })));
   $("hello").hidden = who === "me" || $("hello").hidden;
   $("log").append(p);
-  requestAnimationFrame(() => { $("log").scrollTop = p.offsetTop - (who === "it" ? 70 : 0); });
+  requestAnimationFrame(() => { $("log").scrollTop = Math.max(0, p.offsetTop - (who === "it" ? 70 : 0)); });
   if (aloud) speak(text);
   return p;
 }
 async function post(path, body) {
   const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session, ...body }) });
-  if (!r.ok) throw new Error(r.status);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
 async function ask(text) {
-  text = text.trim();
+  text = (text || "").trim();
   if (!text || busy) return;
   busy = true; hush(); add("me", text);
   const wait = add("it busy", "One moment…");
   try {
     let out = await post("/api/say", { text });
-    if (out.action) out = await look(out.action, wait);
+    if (out.action) out = { ...out, ...(await look(out.action, wait)) };
     wait.remove();
     if (out.state) render(out.state);
     add("it", out.reply, true);
   } catch (e) {
     wait.remove();
-    console.error(e);
+    console.warn("Rihla request failed:", e);
     add("it", "I couldn't reach the Rihla server. Check the connection and ask again.", true);
   } finally { busy = false; }
 }
-$("form").onsubmit = (e) => { e.preventDefault(); const t = $("text").value; $("text").value = ""; ask(t); };
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-ask]"); if (b) ask(b.dataset.ask); });
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  if (busy) return;
+  const t = $("text").value; $("text").value = ""; ask(t);
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ask]");
+  if (b) ask(b.dataset.ask);
+});
 
 // ---------- journey ----------
 const dh = (x) => (x ? `AED ${Number.isInteger(x) ? x : x.toFixed(2)}` : "Free");
 const time = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim() : `${m} min`);
+const changes = (n) => (n ? `${n} change${n === 1 ? "" : "s"}` : "no changes");
 const colour = (l) => (l.line_name === "Red Line" ? "var(--red)" : l.line_name === "Green Line" ? "var(--green)" : l.kind === "ride" ? "var(--bus)" : "var(--ink)");
+const credit = () => el("p", { className: "credit" }, "Place data © ", el("a", { href: "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener", textContent: "OpenStreetMap contributors" }), " (ODbL).");
+
 function render(s) {
   state = s;
   const box = $("trip"), j = s.journey; box.replaceChildren();
   document.body.classList.toggle("going", !!j);
+  $("map-summary").textContent = j
+    ? `Map of your route from ${s.origin} to ${s.destination}. ${(j.steps || []).join(" ")}`
+    : "Map of the sample network. No route is selected yet. Main stations can be chosen as a station.";
   map.show(j, s.step);
   if (j) {
-    box.append(el("p", { className: "big", textContent: time(j.minutes) }),
-      el("p", { className: "sum" }, `${s.origin} to ${s.destination}. `, el("b", { textContent: dh(j.fare) }), `, ${j.changes ? `${j.changes} change${j.changes === 1 ? "" : "s"}` : "no changes"}.`));
-    const pick = el("div", { className: "pick", role: "group" }); pick.setAttribute("aria-label", "Ways to travel");
-    const words = { fastest: ["Fastest", "Show me the fastest route"], cheapest: ["Cheapest", "Show me the cheapest route"], "fewest changes": ["Fewest changes", "Show me the route with the fewest changes"], "least walking": ["Least walking", "Show me the route with the least walking"] };
+    box.append(el("p", { className: "eyebrow", textContent: "Your trip" }),
+      el("h2", { className: "big", textContent: time(j.minutes) }),
+      el("p", { className: "sum" }, `${s.origin} to ${s.destination}. `, el("b", { textContent: dh(j.fare) }), ` fare, ${changes(j.changes)}.`));
+    const pick = el("div", { className: "pick", role: "group" });
+    pick.setAttribute("aria-label", "Ways to travel");
+    const words = { fastest: ["Fastest", "fastest route"], cheapest: ["Cheapest", "cheapest route"], "fewest changes": ["Fewest changes", "route with the fewest changes"], "least walking": ["Least walking", "route with the least walking"] };
     for (const o of s.options) {
-      const b = el("button", { type: "button" }, words[o.preference][0], el("span", { textContent: time(o.minutes) }), el("span", { textContent: dh(o.fare) }));
-      b.dataset.ask = words[o.preference][1]; b.setAttribute("aria-pressed", o.preference === s.preference); pick.append(b);
+      const current = o.preference === s.preference;
+      const b = el("button", { type: "button" },
+        el("span", { className: "opt-name" }, el("span", { textContent: words[o.preference][0] }), current ? el("span", { className: "opt-now", textContent: "Current" }) : ""),
+        el("span", { className: "opt-metric", textContent: `${time(o.minutes)} · ${dh(o.fare)} · ${changes(o.changes)}` }),
+        el("span", { className: "opt-lines", textContent: o.lines.length ? o.lines.join(", ") : "Walking" }));
+      b.dataset.ask = `Show me the ${words[o.preference][1]}`;
+      b.setAttribute("aria-pressed", String(current));
+      pick.append(b);
     }
     const ol = el("ol", { className: "legs" });
     j.legs.forEach((l, i) => {
       const main = l.kind === "walk" ? `Walk to ${l.end}` : l.start;
       const sub = l.kind === "ride" ? `${l.mode === "metro" && l.towards !== l.end ? `Towards ${l.towards}. ` : ""}Off at ${l.end}. ${l.minutes} min, plus ${l.wait} min wait`
-        : l.kind === "walk" ? `${l.metres} m, ${l.minutes} min` : `${l.minutes} min allowed`;
-      const li = el("li", { className: `${l.kind} ${i < s.step ? "done" : i === s.step ? "now" : ""}` },
-        el("div", {}, l.kind === "ride" ? el("span", { className: "line", textContent: l.line_name }) : "", el("b", { textContent: main }), el("small", { textContent: sub })));
+        : l.kind === "walk" ? `${l.metres} m, about ${l.minutes} min` : `${l.minutes} min allowed. Check it is open before you go`;
+      const head = el("div");
+      if (i === s.step) head.append(el("span", { className: "tag", textContent: "Now" }));
+      if (l.kind === "ride") head.append(el("span", { className: "line", textContent: l.line_name }));
+      head.append(el("b", { textContent: main }), el("small", { textContent: sub }));
+      const li = el("li", { className: `${l.kind} ${i < s.step ? "done" : i === s.step ? "now" : ""}` }, head);
       li.style.setProperty("--c", colour(l));
       if (i === s.step) li.setAttribute("aria-current", "step");
       ol.append(li);
     });
-    ol.append(el("li", { className: `end ${s.step >= j.legs.length ? "now" : ""}` }, el("div", {}, el("b", { textContent: s.destination }))));
-    const next = el("button", { type: "button", className: "next", textContent: "Next step", hidden: s.step >= j.legs.length }); next.dataset.ask = "What's next?";
+    const atEnd = s.step >= j.legs.length;
+    const end = el("li", { className: `end ${atEnd ? "now" : ""}` }, el("div", {}, atEnd ? el("span", { className: "tag", textContent: "Now" }) : "", el("b", { textContent: s.destination })));
+    if (atEnd) end.setAttribute("aria-current", "step");
+    ol.append(end);
     box.append(pick, ol);
-    if (s.blocked.length) box.append(el("p", { className: "off", textContent: `Avoiding ${s.blocked.join(", ")}` }));
-    box.append(el("p", { className: "note", textContent: "Times and fares are estimates. Check the RTA S'hail app before you travel." }), next);
+    if (s.blocked.length) box.append(el("p", { className: "off", textContent: `Avoiding ${s.blocked.join(", ")}.` }));
+    box.append(el("p", { className: "note", textContent: "Sample network. Times and fares are estimates, not live times. Check the RTA S'hail app before you travel." }), credit());
+    const next = el("button", { type: "button", className: "next", textContent: "Next step", hidden: atEnd }); next.dataset.ask = "What's next?";
+    box.append(next);
   }
   $("marks").replaceChildren(...(s.landmarks.length ? [el("h3", { textContent: "Remembered nearby" }), el("ul", {}, ...s.landmarks.slice(-5).reverse().map((m) => el("li", { textContent: m.name + (m.place ? `, near ${m.place}` : "") })))] : []));
   suggest();
@@ -146,42 +212,59 @@ function suggest() {
 const map = new TransitMap($("map"), (name) => ask(!state?.origin && !state?.journey && state?.destination ? `from ${name}` : `Take me to ${name}`));
 
 // ---------- camera ----------
-function eye(open) { $("look").hidden = !open; $("eye").setAttribute("aria-expanded", open); document.body.classList.toggle("looking", open); }
+function eye(open) {
+  $("look").hidden = !open; $("eye").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("looking", open);
+  if (open && matchMedia("(max-width: 900px)").matches) {
+    requestAnimationFrame(() => $("look").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  }
+}
+function closeLook() { if (stream) stopCamera(); eye(false); $("eye").focus(); }
 $("eye").onclick = () => eye($("look").hidden);
-$("look-x").onclick = () => { if (stream) stopCamera(); eye(false); $("eye").focus(); };
+$("look-x").onclick = closeLook;
 let stream = null;
+function camNote(text) { const n = $("cam-msg"); n.textContent = text || ""; n.hidden = !text; }
 function show(which) {
   source = which;
   $("video").hidden = which !== $("video"); $("photo").hidden = which !== $("photo"); $("cam-empty").hidden = !!which;
   draw([], []);
 }
+const noCamera = (e) => {
+  if (e?.name === "NotAllowedError" || e?.name === "PermissionDeniedError" || e?.name === "SecurityError")
+    return "The camera is blocked. Allow camera access in your browser's site settings, or choose a photo instead.";
+  if (e?.name === "NotFoundError" || e?.name === "DevicesNotFoundError") return "I can't find a camera on this device. You can choose a photo instead.";
+  if (e?.name === "NotReadableError") return "The camera is busy in another app. Close it and try again, or choose a photo instead.";
+  if (e?.name === "NotSupportedError" || !navigator.mediaDevices?.getUserMedia) return "The camera is not available here. Open Rihla on HTTPS in a modern browser, or choose a photo instead.";
+  return "I can't start the camera. Allow camera access in your browser's site settings, or choose a photo instead.";
+};
 async function startCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) { const e = new Error("Camera API not available"); e.name = "NotSupportedError"; throw e; }
   // iPhones ask before sharing the compass, and only in response to a tap.
   try { await window.DeviceOrientationEvent?.requestPermission?.(); } catch { /* the compass is optional */ }
   stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } } });
   $("video").srcObject = stream;
   await $("video").play();
   $("cam-btn").textContent = "Turn off camera";
-  show($("video"));
+  camNote(""); show($("video"));
   loadModels().catch(() => {});
 }
 function stopCamera() {
-  stream?.getTracks().forEach((t) => t.stop()); stream = null;
-  $("cam-btn").textContent = "Turn on camera"; show(null);
+  stream?.getTracks().forEach((t) => t.stop()); stream = null; $("video").srcObject = null;
+  $("cam-btn").textContent = "Turn on camera"; camNote(""); show(null);
 }
 $("cam-btn").onclick = async () => {
   if (stream) return stopCamera();
-  try { await startCamera(); } catch (e) { add("it", noCamera(e), true); }
+  try { await startCamera(); }
+  catch (e) { const text = noCamera(e); camNote(text); add("it", text, true); }
 };
-const noCamera = (e) => (e?.name === "NotAllowedError" ? "The camera is blocked. Allow it in the browser's site settings, or choose a photo." : "I can't find a camera here. You can choose a photo instead.");
 $("file-btn").onclick = () => $("file").click();
 $("file").onchange = () => {
   const f = $("file").files[0]; $("file").value = "";
   if (!f) return;
   if (stream) stopCamera();
+  camNote("");
   const img = $("photo"); URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(f);
-  img.onload = () => { show(img); $("status").textContent = "Photo ready. Ask about it."; };
-  img.onerror = () => { show(null); add("it", "I can't open that photo. Try a JPEG or PNG.", true); };
+  img.onload = () => { show(img); camNote("Photo ready. The photo stays on this device. Ask me to read the sign, describe what is ahead, or find something."); };
+  img.onerror = () => { show(null); camNote("I can't open that photo. Try a JPEG or PNG."); };
 };
 function compass(e) {
   if (e.webkitCompassHeading != null) heading = e.webkitCompassHeading;
@@ -246,7 +329,7 @@ function flatten(c, light) {
 async function readSigns(ocr, c, thorough) {
   // Plain first. If nothing is found, look for light text on dark, then dark on light.
   for (const make of thorough ? [() => c, () => flatten(c, true), () => flatten(c, false)] : [() => c]) {
-    const lines = (await ocr.recognize(make())).data.lines.filter((l) => l.confidence > 50 && /[a-z]{3}|\d{2}/i.test(l.text));
+    const lines = (await ocr.recognize(make())).data.lines.filter((l) => l.confidence > 50 && /[a-z]{3}|E\s?\d{2,3}|\d{2}/i.test(l.text));
     if (lines.length) return lines;
   }
   return [];
@@ -263,18 +346,32 @@ async function detect(c, thorough) {
 }
 async function look(action, wait) {
   eye(true);
+  let problem = "";
   if (!source) {
-    try { await startCamera(); } catch (e) { return { reply: noCamera(e) }; }
+    try { await startCamera(); }
+    catch (e) { problem = noCamera(e); camNote(problem); }
   }
   if (action.type === "remember") return post("/api/look", { remember: (action.name || "this place").slice(0, 60), heading });
-  const c = frame(1280);
-  let seen = { objects: [], signs: [] }, image = "";
-  if (config.gemini) image = c.toDataURL("image/jpeg", 0.8).split(",")[1];
-  else {
-    if (!models) wait.firstChild.textContent = "Loading on-device vision for the first time…";
-    try { seen = await detect(c, /read|sign|where|which|my bus|say/i.test(action.question)); } catch (e) { console.error(e); return { reply: "I couldn't load on-device vision. Check the connection and ask again." }; }
+  let c = null, seen = { objects: [], signs: [] };
+  if (source) {
+    camNote("");
+    c = frame(1280);
+    if (!models) wait.textContent = "Loading on-device vision for the first time…";
+    try { seen = await detect(c, /read|sign|where|which|my bus|find|look for|see|say/i.test(action.question)); }
+    catch (e) {
+      console.warn("Rihla on-device vision could not load:", e);
+      const reply = "I couldn't load on-device vision. Check the connection and ask again, or type your message.";
+      return { reply: problem ? `${reply} ${problem}` : reply, source: "device", objects: [], signs: [] };
+    }
   }
-  const out = await post("/api/look", { question: action.question, heading, image, ...seen });
+  // On-device by default. A photo only goes to an optional cloud reader after a clear yes for this photo.
+  let image = "";
+  if (c && config.gemini) {
+    const send = window.confirm("This photo was read on your device. Send a copy to Google Gemini for a fuller description? Choose Cancel to keep it on your device.");
+    if (send) image = c.toDataURL("image/jpeg", 0.8).split(",")[1];
+  }
+  const out = await post("/api/look", { question: action.question, heading, image, consent: !!image, ...seen });
+  if (problem) out.reply += " " + problem;
   draw(out.objects, out.signs);
   return out;
 }
@@ -286,15 +383,18 @@ function draw(objects, signs) {
     const [x, y, w, h] = [o.box[0] * c.width, o.box[1] * c.height, o.box[2] * c.width, o.box[3] * c.height];
     g.strokeStyle = o.text ? "#fff" : "#6fd0d0"; g.lineWidth = 3; g.strokeRect(x, y, w, h);
     if (o.text) continue;
-    const t = `${o.label} ${Math.round(o.confidence * 100)}%`, top = Math.max(0, y - 20);
-    g.fillStyle = "#6fd0d0"; g.fillRect(x, top, g.measureText(t).width + 10, 20);
-    g.fillStyle = "#2d1233"; g.fillText(t, x + 5, top + 15);
+    const t = `${o.label} ${Math.round(o.confidence * 100)}%`, tw = g.measureText(t).width + 10, top = Math.max(0, y - 20), left = Math.min(x, Math.max(0, c.width - tw));
+    g.fillStyle = "#6fd0d0"; g.fillRect(left, top, tw, 20);
+    g.fillStyle = "#2d1233"; g.fillText(t, left + 5, top + 15);
   }
 }
 
 // ---------- start ----------
+$("map-summary").textContent = "Map of the sample network. No route is selected yet. Main stations can be chosen as a station.";
 suggest();
 fetch("/api/config").then((r) => r.json()).then((c) => {
   config = c;
-  $("mode").textContent = c.gemini ? "Photos you ask about are sent to Google Gemini." : "Photos stay on this device.";
-}).catch(() => { $("mode").textContent = "Server not reachable"; });
+  $("mode").textContent = c.gemini
+    ? "Photos are read on this device first. Rihla asks before sending a copy to Google Gemini."
+    : "Photos stay on this device and are never uploaded to Rihla.";
+}).catch(() => { $("mode").textContent = "Server not reachable. Start the Rihla server and reload."; });

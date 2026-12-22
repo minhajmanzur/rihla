@@ -9,13 +9,15 @@ const STOPS = {
   burjkhalifa: [410, 410, "Burj Khalifa", "l"], difc: [440, 380, "Financial Centre", "l"], towers: [470, 350, "Emirates Towers", "l"], wtc: [500, 320, "Trade Centre", "l"],
   max: [530, 290, "Max", "l"], adcb: [560, 260, "ADCB", "l"], burjuman: [590, 230, "BurJuman", "br"], union: [730, 230, "Union", "r", 1],
   rigga: [760, 260, "Al Rigga", "r"], dcc: [790, 290, "Deira City Centre", "r"], ggico: [820, 320, "GGICO", "r"], t1: [850, 350, "Airport T1", "r"], t3: [880, 380, "Airport T3", "r", 1],
-  emirates: [910, 410, "Emirates", "r"], centrepoint: [940, 440, "Centrepoint", "r"], fahidi: [590, 190, "Al Fahidi", "r"], ghubaiba: [590, 150, "Al Ghubaiba", "l", 1],
+  emirates: [910, 410, "Emirates", "r"], centrepoint: [940, 440, "Centrepoint", "r", 1], fahidi: [590, 190, "Al Fahidi", "r"], ghubaiba: [590, 150, "Al Ghubaiba", "l", 1],
   alras: [630, 110, "Al Ras", "tl"], goldsouq: [700, 110, "Gold Souq", "t"], baniyas: [730, 140, "Baniyas", "r"], salahdin: [765, 195, "Salah Al Din", "r"],
   abubaker: [795, 165, "Abu Baker", "r"], abuhail: [825, 135, "Abu Hail", "r"], qiyadah: [855, 105, "Al Qiyadah", "r"], stadium: [885, 75, "Stadium", "tr"],
   nahda: [950, 110, "Al Nahda", "r"], freezone: [950, 145, "Airport Free Zone", "r"], qusais: [950, 180, "Al Qusais", "r"], etisalat: [950, 215, "e&", "b"],
   oudmetha: [590, 290, "Oud Metha", "r"], healthcare: [620, 330, "Healthcare City", "r"], jadaf: [650, 360, "Al Jadaf", "r"], creek: [680, 390, "Creek", "r"],
   dubaimall: [470, 470, "Dubai Mall", "b", 1], jubail: [815, -20, "Sharjah, Al Jubail", "t", 1], muwaileh: [1060, 215, "Muwaileh", "b"],
 };
+// Stations that can be chosen by touch or keyboard. They are spaced for 48 px targets.
+const PICKABLE = new Set(["jubail", "muwaileh", "etisalat", "abuhail", "dcc", "union", "burjuman", "ghubaiba", "dubaimall", "moe", "ibnbattuta", "expo", "t3", "abudhabi", "creek"]);
 const RED = "expo jabalali dmcc sobha internetcity mashreq moe equiti onpassive businessbay burjkhalifa difc towers wtc max adcb burjuman union rigga dcc ggico t1 t3 emirates centrepoint";
 // Stops by id, bends as points.
 const LINES = {
@@ -54,16 +56,26 @@ export class TransitMap {
   constructor(svg, onPick) {
     this.svg = svg; this.route = null;
     this.world = S("g", { id: "world" });
-    const scene = S("g", { class: "scene" }); scene.innerHTML = SCENE;       // fixed drawing, no user text
-    this.lines = S("g", { class: "lines" }); this.trip = S("g", { class: "trip" }); this.stops = S("g", { class: "stops" }); this.pins = S("g");
+    const scene = S("g", { class: "scene", "aria-hidden": "true" }); scene.innerHTML = SCENE;       // fixed drawing, no user text
+    this.lines = S("g", { class: "lines", "aria-hidden": "true" }); this.trip = S("g", { class: "trip", "aria-hidden": "true" });
+    this.stops = S("g", { class: "stops" }); this.pins = S("g", { "aria-hidden": "true" });
     for (const [id, [kind, ...pts]] of Object.entries(LINES)) this.lines.append(S("path", { d: route(pts), class: kind }));
     this.nodes = {};
     for (const [id, [x, y, name, side, major]] of Object.entries(STOPS)) {
       const dx = { l: -1, r: 1, tl: -1, tr: 0.9, br: 0.7 }[side] || 0, dy = { t: -1, b: 1, tl: -0.8, tr: -0.7, br: 0.9 }[side] || 0;
       const label = S("text", { "text-anchor": dx < 0 ? "end" : dx ? "start" : "middle" }); label.textContent = name;
-      const g = S("g", { class: `stop${major ? " major" : ""}` }, S("circle", { class: "hit", r: 14 }), S("circle", { class: "dot", r: 5 }), label);
+      const pick = PICKABLE.has(id);
+      const g = S("g", { class: `stop${major ? " major" : ""}${pick ? " pick" : ""}` }, S("circle", { class: "hit", r: pick ? 24 : 10 }), S("circle", { class: "dot", r: 5 }), label);
       g.dataset.dx = dx; g.dataset.dy = dy; g.setAttribute("transform", `translate(${x} ${y})`);
-      g.onclick = () => onPick(name.replace("Sharjah, ", ""), id);
+      const choose = () => onPick(name.replace("Sharjah, ", ""), id);
+      if (pick) {
+        g.setAttribute("role", "button"); g.setAttribute("tabindex", "0");
+        g.setAttribute("aria-label", `Set ${name.replace("Sharjah, ", "")} as a station`);
+        g.onclick = choose;
+        g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } };
+      } else {
+        g.setAttribute("aria-hidden", "true");
+      }
       this.stops.append(this.nodes[id] = g);
     }
     this.world.append(scene, this.lines, this.trip, this.stops, this.pins); svg.append(this.world);
@@ -74,31 +86,41 @@ export class TransitMap {
     const { width: W, height: H } = this.svg.getBoundingClientRect(); if (!W) return;
     const c = getComputedStyle(this.svg), v = (n) => parseFloat(c.getPropertyValue(n)) || 0;
     const L = v("--l"), R = W - v(this.route ? "--r" : "--r0"), T = v("--t"), B = H - v("--b");
-    const [x0, y0, x1, y1] = this.route || [-10, -70, 1110, 810];
-    const [mx, my] = this.route ? [Math.min(105, W * 0.24), 38] : [0, 0];      // room for labels, in pixels
+    const [x0, y0, x1, y1] = this.route || [-10, -70, 1200, 810];
+    const [mx, my] = this.route ? [Math.min(120, Math.max(84, W * 0.28)), 38] : [0, 0];      // room for labels, in pixels
     const k = Math.min((R - L - 2 * mx) / (x1 - x0), (B - T - 2 * my) / (y1 - y0), 1.8);
     const x = (L + R) / 2 - k * (x0 + x1) / 2, y = (T + B) / 2 - k * (y0 + y1) / 2;
     if (!this.ready) { this.ready = true; this.world.style.transition = "none"; setTimeout(() => (this.world.style.transition = ""), 100); }
-    this.world.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+    const transform = `translate(${x}px,${y}px) scale(${k})`;
+    if (this.lastTransform && this.lastTransform !== transform) {
+      // Station taps pause for the move, so every active target is always at least 48 px.
+      this.svg.classList.add("moving");
+      clearTimeout(this.moveTimer);
+      this.moveTimer = setTimeout(() => this.svg.classList.remove("moving"), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1150);
+    }
+    this.lastTransform = transform;
+    this.world.style.transform = transform;
     this.svg.classList.toggle("tiny", k < 0.62);
     this.svg.style.setProperty("--k", k);
     const px = Math.min(1.25, Math.max(1, 1 / k * 0.8));
+    const hit = Math.max(24, 24 / k);                       // 24 px radius on screen, at every zoom
     for (const g of Object.values(this.nodes)) {
       const t = g.lastChild, off = 11 * px;
       t.setAttribute("x", g.dataset.dx * off); t.setAttribute("y", g.dataset.dy * (g.dataset.dy > 0 ? 24 * px : 13) + (+g.dataset.dy ? 0 : 5));
+      if (g.classList.contains("pick")) g.firstChild.setAttribute("r", hit);
     }
   }
   show(journey, step) {
     const key = JSON.stringify(journey?.legs || null), fresh = key !== this.key;
     this.key = key;
     this.svg.classList.toggle("on", !!journey);
-    if (!fresh) return this.mark(step);
-    this.trip.replaceChildren(); this.pins.replaceChildren(); this.parts = [];
+    if (!fresh) { if (journey && this.train) this.mark(step); return; }
+    this.trip.replaceChildren(); this.pins.replaceChildren(); this.parts = []; this.train = null;
     for (const g of Object.values(this.nodes)) g.classList.remove("used", "end");
     this.route = null;
     if (!journey) return this.frame();
     const pts = []; let last = null, wait = 0;
-    const use = (id) => { this.nodes[id].classList.add("used"); pts.push(at(id)); last = id; };
+    const use = (id) => { if (this.nodes[id]) this.nodes[id].classList.add("used"); pts.push(at(id)); last = id; };
     journey.legs.forEach((l, i) => {
       if (l.kind === "ride") {
         const [kind, ...all] = LINES[l.line]; let a = all.indexOf(l.start_id), b = all.indexOf(l.end_id), part = all.slice(Math.min(a, b), Math.max(a, b) + 1);
@@ -115,7 +137,10 @@ export class TransitMap {
       } else if (l.kind === "walk" && i === journey.legs.length - 1) this.pin(l.start_id || last, l.end, pts);
     });
     const ends = journey.legs.filter((l) => l.kind === "ride");
-    if (ends.length) { this.nodes[ends[0].start_id].classList.add("end"); this.nodes[ends.at(-1).end_id].classList.add("end"); }
+    if (ends.length) {
+      if (this.nodes[ends[0].start_id]) this.nodes[ends[0].start_id].classList.add("end");
+      if (this.nodes[ends.at(-1).end_id]) this.nodes[ends.at(-1).end_id].classList.add("end");
+    }
     this.train = S("circle", { class: "train", r: 8 }); this.trip.append(this.train);
     if (pts.length) {
       const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -124,7 +149,7 @@ export class TransitMap {
     this.frame(); this.mark(step);
   }
   pin(id, name, pts) {
-    if (!id) return;
+    if (!id || !this.nodes[id]) return;
     const [x, y] = at(id), t = S("text", { x: -34, y: -29, "text-anchor": "end" }); t.textContent = name;
     this.pins.append(S("g", { class: "pin", transform: `translate(${x} ${y})` }, S("path", { class: "stem", d: "M-5-5-22-24" }), S("circle", { cx: -22, cy: -34, r: 9 }), t));
     pts.push([x - 60, y - 50]);
@@ -133,7 +158,7 @@ export class TransitMap {
     cancelAnimationFrame(this.raf);
     this.parts.forEach((p, i) => p?.classList.toggle("past", i < step));
     const p = this.parts.slice(step).find(Boolean);
-    this.train.style.display = p ? "" : "none";
+    if (this.train) this.train.style.display = p ? "" : "none";
     if (!p) return;
     const len = p.getTotalLength(), still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
     const go = (t) => {

@@ -56,8 +56,10 @@ class Session:
 VISION = re.compile(
     r"in front of me|around me|ahead of me|what (?:do|can) you see|look around|describe (?:the|this|my|what)|"
     r"\bread\b|what does (?:it|this|that|the sign)|sign ?board|"
-    r"where(?:'s| is| are) the (?:nearest )?(?:entrance|exit|door|crossing|stairs|lift|elevator|escalator|platform|gate|way out)|"
-    r"safe(?:ly)?\b|can i cross|cross the (?:road|street)|pedestrian crossing|is this my bus|which bus is this|"
+    r"\bfind (?:the|my|a|an)\b|\blook for (?:the|my|a|an)\b|\bcan you see\b|\bdo you see\b|\bpoint me to\b|"
+    r"where(?:'s| is| are) (?:the |my |a |an )?(?:nearest )?"
+    r"(?:entrance|exit|door|crossing|stairs|lift|elevator|escalator|platform|gate|way out|bus|taxi|car|train|toilet|pharmacy|atm|bench|person|obstacle|sign)\b|"
+    r"safe(?:ly)?\b|\bsafety\b|\bboard\b|\bget on\b|can i cross|cross the (?:road|street)|pedestrian crossing|is this my bus|which bus is this|"
     r"is (?:it|the (?:way|path|road)) clear", re.I)
 
 
@@ -185,7 +187,7 @@ def say_leg(l) -> str:
     return f"take {vehicle(l)}{way} from {l.start}, and get off at {l.end}"
 
 
-def say_steps(legs) -> str:
+def step_list(legs) -> list[str]:
     out = []
     for i, l in enumerate(legs):
         t = say_leg(l)
@@ -193,8 +195,15 @@ def say_steps(legs) -> str:
         if l.kind == "ride" and prev and legs[i - 1].kind == "ride":
             t = f"at {l.start}, change to {vehicle(l)}" + (f" towards {l.towards}" if l.mode == "metro" and l.towards != l.end else "") + f" and get off at {l.end}"
         out.append(("First, " if i == 0 and len(legs) > 1 else "Then " if i else "") + t + ".")
-    text = " ".join(out)
-    return text[:1].upper() + text[1:]
+    return out
+
+
+def sentence_steps(legs) -> list[str]:
+    return [s[:1].upper() + s[1:] for s in step_list(legs)]
+
+
+def say_steps(legs) -> str:
+    return " ".join(sentence_steps(legs))
 
 
 def say_changes(j: Journey) -> str:

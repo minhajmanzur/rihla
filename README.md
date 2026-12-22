@@ -4,13 +4,22 @@ A voice guide for getting around by public transport. *Rihla* is Arabic for "jou
 
 **Try it live: [rihla-3eph.onrender.com](https://rihla-3eph.onrender.com)** (the first visit can take about a minute while the free server wakes up)
 
-It plans a journey, keeps up when plans change, and uses the camera to describe what is nearby and read signs. The two halves share one memory: when you read a bus sign, Rihla checks it against the journey you are on.
+It plans a journey, keeps up when plans change, and uses the camera to read signs and describe what is nearby. The two halves share one memory: when you read a bus sign, Rihla checks it against the journey you are on.
 
-> **You:** Find me the cheapest way to reach Dubai Mall from Sharjah, and explain where I need to change buses.
-> **You:** Actually, I need to stop at a pharmacy first.
-> **You:** The E306 is not running.
-> **You:** Is this my bus? *(camera)*
-> **Rihla:** It reads: E303. You need E306, so this is probably not your bus.
+## The five-step demo
+
+Each line works in this order, by voice or by typing:
+
+1. **You:** Find me the cheapest way to reach Dubai Mall from Sharjah.
+   **Rihla:** Plans the cheapest route and shows it on the map. It starts with the E306, takes about 1 h 35 min, and costs 15 dirhams.
+2. Show or choose a photo of a sign that reads **E303 Union**, then ask **"Is this my bus?"**
+   **Rihla:** "It reads E303. You need E306, so this is probably not your bus."
+3. **You:** The E306 is not running.
+   **Rihla:** Finds a new route that starts with the E303.
+4. Ask **"Is this my bus?"** again with the same E303 sign.
+   **Rihla:** "That matches your E303. Check with the driver before you board."
+5. **You:** I need to stop at a pharmacy first.
+   **Rihla:** Replans the whole journey around a real nearby pharmacy from OpenStreetMap, and says how many minutes it adds.
 
 ## Run it
 
@@ -18,9 +27,9 @@ It plans a journey, keeps up when plans change, and uses the camera to describe 
 .\start.ps1
 ```
 
-No key is needed. Open http://localhost:8050 in Chrome or Edge for the microphone. The first vision question downloads the on-device models, so it takes longer.
+No key is needed. Open http://localhost:8050 in Chrome or Edge for the microphone and spoken replies. Typing always does everything speaking does. The first vision question downloads the on-device models from a public CDN, so it takes longer and needs a connection once.
 
-To add Gemini, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`. Rihla then understands freer phrasing and recognises doors, stairs and crossings. Pictures you ask about are sent to Google in that mode.
+To add Gemini, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`. Rihla then understands freer phrasing and can describe a scene in more detail. Photos are still read on your device first. Rihla asks before it sends a copy of one photo to Google Gemini; if you choose Cancel, the photo stays on your device. The server also refuses to send an image unless the request says you agreed.
 
 ## Host it
 
@@ -32,45 +41,77 @@ To add Gemini, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`. Rihla the
 
 | | Examples |
 |---|---|
-| Plan | "Cheapest way from Sharjah to Dubai Mall", "make it the least walking" |
+| Plan | "Cheapest way from Sharjah to Dubai Mall", "make it the least walking", "fewest changes" |
+| Options | "What are my other options", "show me the fastest route", "where do I change?" |
 | Interrupt | "I need a pharmacy first", "skip the pharmacy", "take me to Dubai Frame instead" |
 | Disruption | "The Red Line is closed", "E306 is running again", "I missed my bus" |
-| Progress | "What's next?", "I'm at Union" |
-| Look | "What is in front of me?", "Read the sign", "Where is the entrance?" |
+| Progress | "What's next?", "repeat", "I'm at Union" |
+| Look | "What is in front of me?", "Read the sign", "Is this my bus?", "Find the bus", "Where is the entrance?" |
 | Remember | "Remember this as the north gate", "Where was the north gate?" |
 
 Press Speak, or the space bar, to talk over Rihla. Escape stops it speaking.
 
+For each plan, Rihla offers four ways to travel: fastest, cheapest, fewest changes and least walking. Each shows the time, the fare in AED, the number of changes and step-by-step directions.
+
+## Safety and honesty
+
+- Rihla never tells you it is safe to cross, walk or board. Any question about safety starts with **"I can't tell you whether it is safe."**, then says what is visible and what it cannot judge.
+- Replies use plain uncertainty words: "I can see", "there is probably", "there may be".
+- If a sign is unreadable, blurry or cut off, Rihla says it cannot read it and asks for another photo. It does not guess.
+- Routes, times and fares come only from the planner. A language model may choose what a command means, but it never invents a route, time or fare.
+- All network data is a **sample**. Times, fares and zones are estimates, not live departures. Check the RTA S'hail app before you travel.
+- Place data © OpenStreetMap contributors, ODbL. The map and the home screen show this credit.
+
+## Accessibility
+
+Rihla targets WCAG 2.2 AA.
+
+- Everything works by keyboard and by screen reader. There are skip links to the message box and the journey.
+- Replies are announced through a live region (`role="log"`, `aria-live="polite"`).
+- The map has a text description of the route, and each selectable station is a button with a name. On a phone, only main stations can be tapped, so targets stay at least 48 px apart. Keyboard users can reach every selectable station.
+- Every control has a touch target of at least 48 px. Focus outlines are clear.
+- Colours meet at least 4.5:1 contrast. Information is never shown by colour alone: lines have text names, and the current step has a "Now" tag.
+- Text reflows at 200% zoom and at 320 px width without sideways scrolling.
+- Animation reduces or stops when the system asks for reduced motion.
+- Clear messages appear when the microphone or camera is blocked, and when speech input or spoken replies are not supported. Typing still works.
+
 ## How it works
 
 ```
-speech -> command (rules, then Gemini if needed) -> planner or camera -> reply -> speech
+speech or typing -> command (rules, then Gemini if needed) -> planner or vision -> reply -> speech
 ```
 
 - **Planner** (`app/planner.py`): a round-based search that keeps every journey not beaten on time, fare, walking and changes. City rides share one zone fare if each gap is 30 minutes or less, so a long stop can cost a second fare.
 - **Conversation** (`app/dialogue.py`): a language model may only choose a command. Fares, times and transfers always come from the planner.
 - **Stops on the way**: each nearby pharmacy is tried at each point in the trip, and the best whole journey wins. It is chosen again if the route changes.
-- **Vision** (`static/app.js`): COCO-SSD finds objects and Tesseract reads text, both in the browser.
-- **Spoken guidance** (`app/vision.py`): one place writes all wording. Confidence becomes "I can see", "there is probably" or "there may be". Questions about safety always start with "I can't tell you whether it is safe", and tests check this.
-- **Map** (`static/map.js`): a hand-drawn schematic. Your route is drawn across it, and tapping a station sets the destination.
+- **Vision in the browser** (`static/app.js`): TensorFlow.js COCO-SSD finds objects and Tesseract.js reads text on the device. To read signs it also tries light-on-dark and dark-on-light contrast.
+- **Wording** (`app/vision.py`): one place writes all spoken replies. Confidence becomes "I can see", "there is probably" or "there may be". Sign checks compare the bus code on the sign with the lines in your current journey.
+- **Map** (`static/map.js`): a hand-drawn schematic of the coast, creek and skyline. Your route is drawn across it, and tapping a main station sets the station or destination. Taps pause while the map moves, so a target never shifts under your finger.
 - **Landmarks**: signs and fixed objects are remembered with a compass bearing if the phone provides one, so Rihla can say which way they are after you turn.
 
 ## Limits
 
-- **Not a safety device.** It misses things. Do not use it to decide whether to move or cross.
+- **Not a safety device.** Rihla can be wrong or miss things. Never rely on it to decide whether it is safe to move, cross or board.
 - **The network is a hand-made sample**: Dubai Metro main stations and 9 bus routes. Stop positions, running times, fares and zones are estimates and may be out of date. RTA's official feed needs approval, and there are no live departures.
-- Without Gemini, vision cannot recognise doors, stairs or painted crossings, and reads English only.
-- Speech recognition uses the browser's own service, which may send audio to the browser's maker.
-- Journeys and landmarks are kept in server memory for up to six hours and lost on restart. Pictures are never stored by Rihla.
+- Without Gemini, vision cannot recognise doors, stairs or painted crossings in words, and reads English only.
+- The on-device vision models load from a CDN, so the first photo question needs a connection.
+- Speech recognition and spoken replies use the browser's Web Speech API. Recognition may send audio to the browser's maker. Some browsers do not support either, and Rihla then says so and keeps typing available.
+- Journeys and landmarks are kept in server memory for up to six hours and are lost on restart. Rihla does not store photos. A photo goes to Gemini only when Gemini is configured, you choose OK for that photo, and the request includes your consent.
 - Unknown place names are looked up on OpenStreetMap. Set `RIHLA_OFFLINE=1` to stop this.
 
-## Develop
+## Tests
 
 ```powershell
 .\.venv\Scripts\pip install -r requirements-dev.txt
-.\.venv\Scripts\python -m pytest
+.\.venv\Scripts\python -m pytest -q
 ```
 
+The 76 automated tests cover the planner and the four preferences, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
+
+## Develop
+
 `scripts/build_network.py` writes the network. `scripts/refresh_osm.py` refreshes pharmacies, ATMs, toilets, supermarkets and cafes.
+
+Key files: `app/main.py` (HTTP API), `app/dialogue.py` (commands and replies), `app/planner.py` (routes, times, fares), `app/vision.py` (wording for what the camera sees), `app/llm.py` (optional Gemini layer), `static/` (page, styles, app and map).
 
 Place data © OpenStreetMap contributors, ODbL.

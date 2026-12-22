@@ -58,6 +58,7 @@ class Look(BaseModel):
     signs: list[Found] = Field([], max_length=40)
     heading: float | None = Field(None, ge=0, le=360)
     image: str = Field("", max_length=3_000_000)
+    consent: bool = False          # the traveller agreed to send this photo to the optional cloud reader
 
 
 def leg(l):
@@ -70,12 +71,13 @@ def state(s: dialogue.Session) -> dict:
         for p in ("fastest", "cheapest", "fewest changes", "least walking"):
             j = rank(s.options, p)[0]
             alts.append({"preference": p, "minutes": j.minutes, "fare": j.fare, "changes": j.changes, "walking": j.walking,
-                         "lines": [r.line_name for r in j.rides]})
+                         "lines": [r.line_name for r in j.rides], "steps": dialogue.sentence_steps(j.legs)})
     return {
         "origin": s.origin and s.origin.name, "destination": s.dest and s.dest.name, "preference": s.preference,
         "blocked": sorted(s.blocked), "step": s.step, "options": alts,
         "journey": s.journey and {"legs": [leg(l) for l in s.journey.legs], "minutes": s.journey.minutes, "fare": s.journey.fare,
-                                  "changes": s.journey.changes, "walking": s.journey.walking},
+                                  "changes": s.journey.changes, "walking": s.journey.walking,
+                                  "steps": dialogue.sentence_steps(s.journey.legs)},
         "landmarks": [{k: m[k] for k in ("name", "side", "place", "time", "bearing")} for m in s.landmarks],
     }
 
@@ -98,7 +100,7 @@ async def look(body: Look):
     s = session(body.session)
     async with locks.setdefault(body.session, asyncio.Lock()):
         objects, signs, source = [o.model_dump() for o in body.objects], [g.model_dump() for g in body.signs], "device"
-        if body.image and llm.enabled() and not body.remember:
+        if body.image and body.consent and llm.enabled() and not body.remember:
             scene = await llm.see(body.image)
             if scene:
                 source = "gemini"

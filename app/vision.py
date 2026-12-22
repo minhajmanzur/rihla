@@ -1,8 +1,8 @@
 """Turns detections into careful spoken guidance, and remembers landmarks.
 
-Both vision sources (the on-device models and Gemini) return only objects, signs and confidences. All
-wording is made here, so one set of rules decides how uncertainty is spoken, and nothing can call a
-crossing safe.
+Both vision sources (the on-device models and the optional Gemini layer) return only objects,
+signs and confidences. All wording is made here, so one set of rules decides how uncertainty is
+spoken, and nothing can call a crossing or a bus boarding safe.
 """
 import re
 import time
@@ -14,13 +14,19 @@ VEHICLES = {"car", "bus", "truck", "motorcycle", "bicycle", "van", "taxi", "trai
 FIXED = {"traffic light", "stop sign", "bench", "fire hydrant", "entrance", "door", "stairs", "lift", "elevator", "escalator",
          "pedestrian crossing", "crosswalk", "bus stop", "exit", "gate", "ticket machine"}
 SIGN_WORDS = re.compile(r"entrance|exit|way out|gate|platform|metro|pharmacy|mall|toilet|lift|elevator|escalator|information|station|taxi|bus", re.I)
-SAFETY = re.compile(r"\bsafe|cross|clear|can i (?:walk|go|reach|get)", re.I)
+SAFETY = re.compile(r"\bsafe(?:ly)?\b|\bsafety\b|\bcross\b|\bclear\b|\bcan i (?:walk|go|reach|get|board|enter|step)\b|\bboard\b|\bget on\b", re.I)
 READ = re.compile(r"\bread\b|sign|what does|which bus|my bus|say", re.I)
-FIND = re.compile(r"where(?:'s| is| are|'re)? (?:the |my )?(?:nearest )?(.+?)[?.!]*$", re.I)
+FIND = re.compile(
+    r"\b(?:where(?:'s| is| are|'re)|find|look for|can you see|do you see|point me to|show me)\s+"
+    r"(?:the |my |a |an )?(?:nearest )?(.+?)(?:\s+(?:in|on) (?:this|the) (?:picture|photo|image))?[?.!]*$", re.I)
 MIN_CONF = 0.4
+READ_UNSURE = 0.6
+READ_CERTAIN = 0.8
 SAFETY_REPLY = "I can't tell you whether it is safe."
-SAFETY_ADVICE = ("I can't judge speed, distance or anything outside the picture. Use the crossing signal, listen for traffic, "
+SAFETY_ADVICE = ("I can't judge speed, distance, signals or anything outside the picture. Use the crossing signal, listen for traffic, "
                  "use your cane or guide, and ask someone nearby if you can.")
+NO_SIGN = "I can't read any text in this photo. Please take another photo, closer and steady, facing the sign."
+BLURRY_SIGN = "I can't read this sign clearly enough. Please take another photo, closer and steady, facing the sign."
 
 
 def side(box) -> str:
@@ -62,34 +68,98 @@ def describe_objects(objects) -> str:
     return text
 
 
-def match_journey(text: str, s: Session) -> str:
-    """Links a sign to the current trip. This is where the two halves of Rihla meet."""
-    ride = s.next_ride()
-    if not ride:
-        return ""
+def _codes(text: str) -> set[str]:
+    """Bus codes on a sign, allowing for the common OCR slips O/0, and spaces such as 'E 303'."""
     fixed = re.sub(r"(?<=\d)[oO]|(?<=[EF])[oO](?=\d)|(?<=E\d)[oO]", "0", text.upper())
-    codes = {c.replace(" ", "") for c in re.findall(r"\b[EF] ?\d{2,3}[A-Z]?\b", fixed)}
-    if ride.line_name == "29" and re.search(r"\b29\b", fixed):
-        codes.add("29")
-    if ride.line_name.upper() in codes:
-        return f" That matches your {ride.line_name} towards {ride.end}. Check with the driver before you board."
-    known = {l["name"].upper() for l in LINES.values()}
-    if codes and ride.mode == "bus":
-        c = sorted(codes)[0]
-        return f" That looks like {c}{'' if c in known else ', which I do not know'}. You need {ride.line_name}, so this is probably not your bus."
+    return {c.replace(" ", "") for c in re.findall(r"\b[EF] ?\d{2,3}[A-Z]?\b", fixed)}
+
+
+def _station_note(text: str, s: Session) -> str:
     low = text.lower()
     for l in s.journey.legs[s.step:]:
         for name in (l.start, l.end):
             if len(name) > 3 and name.lower() in low:
-                return f" {name} is on your route."
+                return f"{name} is on your route."
     if any(len(x["name"]) > 5 and x["name"].lower() in low for x in STOPS.values()):
-        return " That is a station name, but it isn't one of your stops."
+        return "That is a station name, but it isn't one of your stops."
     return ""
+
+
+def check_journey(text: str, s: Session) -> dict:
+    """Compares a sign with the next ride on the current journey.
+
+    This is where the camera and the planner meet. It returns a verdict, never a new route.
+    """
+    ride = s.next_ride()
+    if not ride:
+        if s.journey is None:
+            return {"verdict": "none", "note": "Plan a trip first, and I can check the sign against your route."}
+        return {"verdict": "none", "note": "You have no more rides on this journey."}
+
+    codes = _codes(text)
+    low = text.lower()
+    known = {l["name"].upper() for l in LINES.values()}
+
+    if ride.mode == "bus":
+        if ride.line_name.upper() in codes or (ride.line_name == "29" and re.search(r"\b29\b", text)):
+            return {"verdict": "match", "line": ride.line_name}
+        if codes:
+            return {"verdict": "mismatch", "line": sorted(codes)[0], "need": ride.line_name, "noun": "bus",
+                    "unknown": sorted(codes)[0] not in known}
+    else:
+        if ride.line_name.lower() in low:
+            return {"verdict": "match", "line": ride.line_name}
+        metro = sorted({l["name"] for l in LINES.values() if l["mode"] == "metro" and l["name"].lower() in low})
+        others = [m for m in metro if m != ride.line_name]
+        if others or codes:
+            line = others[0] if others else sorted(codes)[0]
+            return {"verdict": "mismatch", "line": line, "need": ride.line_name, "noun": "bus" if codes else "train", "unknown": False}
+    return {"verdict": "other", "note": _station_note(text, s)}
+
+
+def match_journey(text: str, s: Session) -> str:
+    """A sentence to add after a sign reading, or an empty string when there is nothing to add."""
+    v = check_journey(text, s)
+    if v["verdict"] == "match":
+        return f" That matches your {v['line']}. Check with the driver before you board."
+    if v["verdict"] == "mismatch":
+        return f" You need {v['need']}, so this is probably not your {v['noun']}."
+    return f" {v['note']}" if v.get("note") else ""
 
 
 def tidy(signs) -> list[dict]:
     """Drops the scraps that text recognition finds in textures: a real sign has a word or a number."""
     return [g for g in signs if g["confidence"] >= MIN_CONF and re.search(r"[^\W\d_]{3}|\d{2}", g["text"])]
+
+
+def _sign_text(g: dict) -> str:
+    return re.sub(r"\s+", " ", g["text"]).strip(" .,;:-")
+
+
+def describe_signs(s: Session, signs: list[dict]) -> str:
+    """Reads a sign aloud without guessing. Low confidence or no letters means 'take another photo'."""
+    best = tidy(signs)[:3]
+    if not best:
+        return NO_SIGN
+    texts = [_sign_text(g) for g in best if _sign_text(g)]
+    if not texts or not any(re.search(r"[A-Za-z]{2,}", t) for t in texts):
+        return BLURRY_SIGN
+    confidence = min(g["confidence"] for g in best)
+    if confidence < READ_UNSURE:
+        return BLURRY_SIGN
+    combined = ". ".join(texts)
+    certain = confidence >= READ_CERTAIN
+    v = check_journey(combined, s)
+    if v["verdict"] == "match":
+        if certain:
+            return f"That matches your {v['line']}. Check with the driver before you board."
+        return f"It probably reads {v['line']}. That looks like a match for your {v['line']}, but I am not certain. Check with the driver before you board."
+    if v["verdict"] == "mismatch":
+        lead = f"It reads {v['line']}." if certain else f"It probably reads {v['line']}."
+        unknown = " I do not know that line." if v.get("unknown") else ""
+        return f"{lead} You need {v['need']}, so this is probably not your {v['noun']}.{unknown}"
+    lead = f"It reads {combined}." if certain else f"It probably reads {combined}."
+    return lead + (f" {v['note']}" if v.get("note") else "")
 
 
 def store(s: Session, name: str, kind: str, box, heading, confidence: float, now=None):
@@ -152,11 +222,11 @@ def look(s: Session, question: str, objects: list[dict], signs: list[dict], head
     if SAFETY.search(question) and not (found and not re.search(r"safe", question, re.I)):
         hazards = [o for o in objects if o["label"] in VEHICLES or o["label"] in ("person", "stairs", "kerb", "obstacle")]
         cross = [o for o in objects if o["label"] in ("pedestrian crossing", "crosswalk", "traffic light")]
-        seen = describe_objects((cross + hazards)[:6]) or "I don't recognise any vehicles or a crossing in this picture, but I could be missing them."
+        seen = describe_objects((cross + hazards)[:6]) or "I don't recognise any vehicles, people or a crossing in this picture, but I could be missing them."
         return f"{SAFETY_REPLY} {seen} {SAFETY_ADVICE}"
 
     if found:
-        target = found[1].lower()
+        target = found[1].lower().strip()
         words = set(re.findall(r"\w{4,}", target)) or {target}
         alike = {"entrance": {"entrance", "entry", "door"}, "exit": {"exit", "way out"}, "crossing": {"crossing", "crosswalk"},
                  "lift": {"lift", "elevator"}, "elevator": {"lift", "elevator"}}
@@ -176,19 +246,14 @@ def look(s: Session, question: str, objects: list[dict], signs: list[dict], head
         return f"I don't see the {target} in this picture.{limit} Turn slowly and ask me again."
 
     if READ.search(question):
-        if not signs:
-            return "I can't read any text clearly. Try moving closer, holding the phone steady, or facing the sign."
-        best = signs[:3]
-        # A number on its own is often a misread texture, so it is never stated as certain.
-        weak = min(g["confidence"] for g in best) < 0.7 or not re.search(r"[^\W\d_]", " ".join(g["text"] for g in best))
-        text = ". ".join(g["text"] for g in best)
-        return (f"I'm not certain, but it may read: {text}." if weak else f"It reads: {text}.") + match_journey(text, s)
+        return describe_signs(s, signs)
 
     parts = [describe_objects(objects[:7])] if objects else []
-    signs = [g for g in signs if g["confidence"] >= 0.6 and re.search(r"[^\W\d_]", g["text"])]  # not asked to read: clear words only
-    if signs:
-        text = ". ".join(g["text"] for g in signs[:2])
-        parts.append(f"A sign {'reads' if signs[0]['confidence'] >= 0.7 else 'may read'}: {text}." + match_journey(text, s))
+    clear = [g for g in signs if g["confidence"] >= 0.6 and re.search(r"[^\W\d_]", g["text"])]  # not asked to read: clear words only
+    if clear:
+        text = ". ".join(_sign_text(g) for g in clear[:2])
+        suffix = match_journey(text, s)
+        parts.append(f"A sign {'reads' if clear[0]['confidence'] >= 0.7 else 'may read'}: {text}.{suffix}")
     if not parts:
         return "I don't recognise anything in this picture. That doesn't mean the way is clear. Try better light or a different angle."
     return " ".join(parts) + " I may have missed things, so check before you move."
