@@ -113,7 +113,7 @@ speech or typing -> command (rules, then Gemini if needed) -> planner or vision 
 .\.venv\Scripts\python -m pytest -q
 ```
 
-The 133 automated tests cover the planner and the four preferences, metro and bus journeys side by side, every station being selectable and reachable, intercity fares, stations that are not open yet, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
+The 134 automated tests cover the planner and the four preferences, metro and bus journeys side by side, every station being selectable and reachable, intercity fares, stations that are not open yet, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
 
 ## Develop
 

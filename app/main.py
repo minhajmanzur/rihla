@@ -133,6 +133,14 @@ async def look(body: Look):
         return {"reply": reply, "source": source, "objects": objects, "signs": vision.tidy(signs), "state": state(s)}
 
 
+@app.middleware("http")
+async def always_current(request, call_next):
+    """Browsers keep their copy but check it is still current, so an update shows on the next visit."""
+    response = await call_next(request)
+    response.headers.setdefault("Cache-Control", "no-cache")
+    return response
+
+
 @app.get("/")
 def home():
     return FileResponse(STATIC / "index.html")
