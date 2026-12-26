@@ -64,7 +64,7 @@ async def geocode(q: str) -> Point | None:
             async with httpx.AsyncClient(timeout=5, headers={"User-Agent": "rihla-demo/1.0"}) as c:
                 r = await c.get("https://nominatim.openstreetmap.org/search", params={
                     "q": q, "format": "json", "limit": 1, "countrycodes": "ae",
-                    "viewbox": "54.2,25.5,55.7,24.3", "bounded": 1, "accept-language": "en"})
+                    "viewbox": "51.5,26.2,56.5,22.6", "bounded": 1, "accept-language": "en"})
                 r.raise_for_status()
                 hits = r.json()
         except (httpx.HTTPError, ValueError):

@@ -102,7 +102,7 @@ addEventListener("keydown", (e) => {
 // ---------- conversation ----------
 function add(who, text, aloud = false) {
   // The journey panel lists the steps, so on screen they are folded away. They are still spoken in full.
-  const steps = who === "it" && text.match(/First, .*?(?= The fastest option| You could save| I can't confirm|$)/s)?.[0];
+  const steps = who === "it" && text.match(/First, .*?(?= The fastest option| You could save| Before you go:| I can't confirm|$)/s)?.[0];
   const p = el("div", { className: `msg ${who}` }, el("p", { textContent: steps ? text.replace(steps, "").replace(/\s+/g, " ").trim() : text }));
   if (steps) p.append(el("details", {}, el("summary", { textContent: "Read the steps" }), el("p", { textContent: steps })));
   $("hello").hidden = who === "me" || $("hello").hidden;
@@ -116,13 +116,13 @@ async function post(path, body) {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
-async function ask(text) {
+async function ask(text, picked = {}) {
   text = (text || "").trim();
   if (!text || busy) return;
   busy = true; hush(); add("me", text);
   const wait = add("it busy", "One moment…");
   try {
-    let out = await post("/api/say", { text });
+    let out = await post("/api/say", { text, ...picked });
     if (out.action) out = { ...out, ...(await look(out.action, wait)) };
     wait.remove();
     if (out.state) render(out.state);
@@ -147,7 +147,7 @@ document.addEventListener("click", (e) => {
 const dh = (x) => (x ? `AED ${Number.isInteger(x) ? x : x.toFixed(2)}` : "Free");
 const time = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim() : `${m} min`);
 const changes = (n) => (n ? `${n} change${n === 1 ? "" : "s"}` : "no changes");
-const colour = (l) => (l.line_name === "Red Line" ? "var(--red)" : l.line_name === "Green Line" ? "var(--green)" : l.kind === "ride" ? "var(--bus)" : "var(--ink)");
+const colour = (l) => (l.line_name === "Red Line" ? "var(--red)" : l.line_name === "Green Line" ? "var(--green)" : l.mode === "rail" ? "var(--rail)" : l.kind === "ride" ? "var(--bus)" : "var(--ink)");
 const credit = () => el("p", { className: "credit" }, "Place data © ", el("a", { href: "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener", textContent: "OpenStreetMap contributors" }), " (ODbL).");
 
 function render(s) {
@@ -156,7 +156,7 @@ function render(s) {
   document.body.classList.toggle("going", !!j);
   $("map-summary").textContent = j
     ? `Map of your route from ${s.origin} to ${s.destination}. ${(j.steps || []).join(" ")}`
-    : "Map of the sample network. No route is selected yet. Main stations can be chosen as a station.";
+    : "Map of the sample network. No route is selected yet. Every station can be chosen here or from the station list. Use the arrow keys to move between stations.";
   map.show(j, s.step);
   if (j) {
     box.append(el("p", { className: "eyebrow", textContent: "Your trip" }),
@@ -178,12 +178,13 @@ function render(s) {
     const ol = el("ol", { className: "legs" });
     j.legs.forEach((l, i) => {
       const main = l.kind === "walk" ? `Walk to ${l.end}` : l.start;
-      const sub = l.kind === "ride" ? `${l.mode === "metro" && l.towards !== l.end ? `Towards ${l.towards}. ` : ""}Off at ${l.end}. ${l.minutes} min, plus ${l.wait} min wait`
+      const sub = l.kind === "ride" ? `${l.mode !== "bus" && l.towards !== l.end ? `Towards ${l.towards}. ` : ""}Off at ${l.end}. ${l.minutes} min, plus ${l.wait} min wait`
         : l.kind === "walk" ? `${l.metres} m, about ${l.minutes} min` : `${l.minutes} min allowed. Check it is open before you go`;
       const head = el("div");
       if (i === s.step) head.append(el("span", { className: "tag", textContent: "Now" }));
       if (l.kind === "ride") head.append(el("span", { className: "line", textContent: l.line_name }));
       head.append(el("b", { textContent: main }), el("small", { textContent: sub }));
+      if (l.note) head.append(el("small", { className: "heed", textContent: l.note }));
       const li = el("li", { className: `${l.kind} ${i < s.step ? "done" : i === s.step ? "now" : ""}` }, head);
       li.style.setProperty("--c", colour(l));
       if (i === s.step) li.setAttribute("aria-current", "step");
@@ -209,7 +210,36 @@ function suggest() {
   $("tries").replaceChildren(...list.map((t) => { const b = el("button", { type: "button", textContent: t }); b.dataset.ask = t; return b; }));
 }
 
-const map = new TransitMap($("map"), (name) => ask(!state?.origin && !state?.journey && state?.destination ? `from ${name}` : `Take me to ${name}`));
+// Stations are sent by id, so a picked station is never misheard.
+let stations = {};
+const label = (id) => stations[id]?.name || id;
+function plan(from, to) {
+  const words = from && to ? `From ${label(from)} to ${label(to)}` : from ? `From ${label(from)}` : `Take me to ${label(to)}`;
+  return ask(words, { origin_id: from || "", destination_id: to || "" });
+}
+const map = new TransitMap($("map"), (id) => (!state?.origin && !state?.journey && state?.destination ? plan(id, "") : plan("", id)));
+$("zoom-in").onclick = () => map.step(1.6);
+$("zoom-out").onclick = () => map.step(1 / 1.6);
+$("zoom-all").onclick = () => map.whole();
+function fillStations(list) {
+  stations = Object.fromEntries(list.map((s) => [s.id, s]));
+  const kinds = { metro: "metro", bus: "buses", train: "Etihad Rail" }, groups = new Map();
+  const dubaiFirst = [...list].sort((a, b) => (b.area === "Dubai") - (a.area === "Dubai"));
+  for (const s of dubaiFirst) {
+    const g = `${s.area}, ${kinds[s.kind]}`;
+    groups.set(g, [...(groups.get(g) || []), s]);
+  }
+  for (const box of [$("from"), $("to")])
+    for (const [g, all] of groups) box.append(el("optgroup", { label: g }, ...all.sort((a, b) => a.name.localeCompare(b.name)).map((s) => el("option", { value: s.id, textContent: s.name }))));
+}
+$("pick-form").onsubmit = (e) => {
+  e.preventDefault();
+  const from = $("from").value, to = $("to").value;
+  if (!from && !to) { $("from").focus(); return; }
+  if (busy) return;
+  $("stations").open = false;
+  plan(from, to);
+};
 
 // ---------- camera ----------
 function eye(open) {
@@ -390,10 +420,10 @@ function draw(objects, signs) {
 }
 
 // ---------- start ----------
-$("map-summary").textContent = "Map of the sample network. No route is selected yet. Main stations can be chosen as a station.";
+$("map-summary").textContent = "Map of the sample network. No route is selected yet. Every station can be chosen here or from the station list. Use the arrow keys to move between stations.";
 suggest();
 fetch("/api/config").then((r) => r.json()).then((c) => {
-  config = c;
+  config = c; fillStations(c.stations || []);
   $("mode").textContent = c.gemini
     ? "Photos are read on this device first. Rihla asks before sending a copy to Google Gemini."
     : "Photos stay on this device and are never uploaded to Rihla.";

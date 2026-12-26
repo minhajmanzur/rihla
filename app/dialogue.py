@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass, field
 
 from . import llm, places
-from .planner import LINES, STOPS, Journey, Point, plan, rank
+from .planner import LINES, NET, STOPS, Journey, Point, plan, rank
 
 LINE_NAMES = {l["name"].lower(): l["name"] for l in LINES.values()}
 
@@ -77,8 +77,8 @@ def _preference(t: str) -> str:
 
 def _line(t: str) -> str:
     for low, name in LINE_NAMES.items():
-        if name == "29":
-            if re.search(r"\b(?:bus|route|number) 29\b|\b29 (?:bus|is|isn't)\b", t):
+        if name.isdigit():
+            if re.search(rf"\b(?:bus|route|number) {name}\b|\b{name} (?:bus|is|isn't)\b", t):
                 return name
         elif re.search(rf"\b{low[0]}\s?{low[1:]}\b" if low[1].isdigit() else rf"\b{low}\b", t):
             return name
@@ -171,7 +171,7 @@ def duration(m: int) -> str:
 
 
 def vehicle(l) -> str:
-    return f"the {l.line_name}" + (" bus" if l.mode == "bus" else " metro")
+    return f"the {l.line_name}" + {"bus": " bus", "rail": " train"}.get(l.mode, " metro")
 
 
 def join(items):
@@ -183,7 +183,7 @@ def say_leg(l) -> str:
         return f"walk about {l.minutes} minute{'s' * (l.minutes != 1)} to {l.end}"
     if l.kind == "visit":
         return f"stop at {l.start}; I've allowed {l.minutes} minutes"
-    way = f" towards {l.towards}" if l.mode == "metro" and l.towards != l.end else ""
+    way = f" towards {l.towards}" if l.mode != "bus" and l.towards != l.end else ""
     return f"take {vehicle(l)}{way} from {l.start}, and get off at {l.end}"
 
 
@@ -193,7 +193,7 @@ def step_list(legs) -> list[str]:
         t = say_leg(l)
         prev = next((p for p in reversed(legs[:i]) if p.kind == "ride"), None)
         if l.kind == "ride" and prev and legs[i - 1].kind == "ride":
-            t = f"at {l.start}, change to {vehicle(l)}" + (f" towards {l.towards}" if l.mode == "metro" and l.towards != l.end else "") + f" and get off at {l.end}"
+            t = f"at {l.start}, change to {vehicle(l)}" + (f" towards {l.towards}" if l.mode != "bus" and l.towards != l.end else "") + f" and get off at {l.end}"
         out.append(("First, " if i == 0 and len(legs) > 1 else "Then " if i else "") + t + ".")
     return out
 
@@ -295,10 +295,26 @@ def fit(s: Session, found: list[Point], kind: str) -> Point | None:
 NO_ROUTE = "I couldn't find a public transport journey for that in the network I know"
 
 
+def warnings(j: Journey) -> str:
+    """Services with few departures, or that need booking, are said out loud once each."""
+    notes = list(dict.fromkeys(r.note for r in j.rides if r.note))
+    return f" Before you go: {' '.join(notes)}" if notes else ""
+
+
+def not_open(text: str) -> str:
+    """A reply if this names an Etihad Rail station that is announced but not open."""
+    t, plans = text.lower(), NET["planned"]
+    for p in plans["stations"]:
+        if re.search(p["match"], t) and (p["match"] != "university city" or re.search(r"rail|train|station", t)):
+            when = ("on " if p["due"][0].isdigit() else "in ") + p["due"]
+            return f"The Etihad Rail station at {p['name']} was not open when I last checked, in {plans['checked']}. It was due to open {when}."
+    return ""
+
+
 def describe(s: Session, lead: str) -> str:
     if not s.journey.legs:
         return f"You're already at {s.dest.name}."
-    return f"{lead} {headline(s.journey)}. {say_steps(s.journey.legs)}{compare_line(s)}"
+    return f"{lead} {headline(s.journey)}. {say_steps(s.journey.legs)}{compare_line(s)}{warnings(s.journey)}"
 
 
 async def handle(text: str, s: Session) -> dict:
@@ -315,6 +331,14 @@ async def handle(text: str, s: Session) -> dict:
     elif cmd.intent != "repeat":
         s.last_reply = reply
     return out
+
+
+async def pick(s: Session, origin_id: str, destination_id: str) -> dict:
+    """Stations chosen on the map or from the list. Ids are exact, so nothing is guessed from a name."""
+    name = lambda i: STOPS[i]["name"] if i else ""
+    reply = await execute(Command("plan", origin=name(origin_id), destination=name(destination_id)), s)
+    s.last_reply = reply
+    return {"reply": reply, "intent": "plan", "source": "picked"}
 
 
 async def execute(c: Command, s: Session) -> str:
@@ -389,6 +413,9 @@ async def execute(c: Command, s: Session) -> str:
         r = s.next_ride()
         if not r:
             return "There are no more rides on this journey, so you haven't missed anything."
+        if LINES[r.line].get("trips"):
+            return (f"{vehicle(r).replace('the ', 'The ', 1)} runs only about {LINES[r.line]['trips']} times a day, so the next one may be a long wait. "
+                    f"Check the departure times at {r.start}. To find another way, say {r.line_name} is not running.")
         return (f"No problem. {vehicle(r).replace('the ', 'The ', 1)} usually runs about every {LINES[r.line]['headway']} minutes, so wait at {r.start}. "
                 f"I don't have live departures. If it isn't coming, say {r.line_name} is not running and I'll find another way.")
     if c.intent == "next":
@@ -435,6 +462,8 @@ async def do_plan(c: Command, s: Session) -> str:
         s.preference = c.preference
     for slot, value in (("origin", c.origin), ("dest", c.destination)):
         if value:
+            if closed := not_open(value):
+                return closed
             p = await places.resolve(value)
             if not p:
                 s.pending = "origin" if slot == "origin" else "destination"
@@ -452,7 +481,7 @@ async def do_plan(c: Command, s: Session) -> str:
     if c.origin and c.destination:                      # a whole new trip
         s.via, s.via_kinds = [], []
     if not replan(s):
-        return f"{NO_ROUTE}, from {s.origin.name} to {s.dest.name}. It covers Dubai Metro and the main Sharjah and Abu Dhabi buses."
+        return f"{NO_ROUTE}, from {s.origin.name} to {s.dest.name}. It covers Dubai Metro, Etihad Rail and the main buses between the emirates."
     if s.waiting_stop:
         kind, s.waiting_stop = s.waiting_stop, ""
         return await do_add_stop(Command("add_stop", place=kind), s)

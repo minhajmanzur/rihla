@@ -1,8 +1,10 @@
 """Refreshes data/pois.json from OpenStreetMap data (ODbL). Run after build_network.py.
 
-Takes about a minute: Nominatim allows one request a second, so its requests are paced.
+Add stop ids to fetch only those and keep the rest: refresh_osm.py ajman rak
+Takes about five seconds a stop: Nominatim allows one request a second, so its requests are paced.
 """
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -11,7 +13,9 @@ import httpx
 DATA = Path(__file__).resolve().parent.parent / "data"
 net = json.loads((DATA / "network.json").read_text(encoding="utf-8"))
 # Places where people board, change or arrive. Stops outside this list use whatever is near these.
-AROUND = ["jubail", "union", "ghubaiba", "dcc", "abuhail", "stadium", "etisalat", "burjuman", "dubaimall", "moe"]
+AROUND = ["jubail", "union", "ghubaiba", "dcc", "abuhail", "stadium", "etisalat", "burjuman", "dubaimall", "moe",
+          "ajman", "rak", "nakheelrak", "alain", "abudhabi", "fujairah", "nationalpaints", "ibnbattuta"]
+ONLY = sys.argv[1:]
 KINDS = {"pharmacy": "pharmacy", "atm": "atm", "toilet": "toilets", "supermarket": "supermarket", "cafe": "cafe"}
 AGENT = {"User-Agent": "rihla-demo/1.0"}
 
@@ -19,7 +23,7 @@ AGENT = {"User-Agent": "rihla-demo/1.0"}
 def places():
     out, failed = {}, 0
     with httpx.Client(timeout=8, headers=AGENT) as c:
-        for sid in AROUND:
+        for sid in ONLY or AROUND:
             s = net["stops"][sid]
             la, lo = s["lat"], s["lon"]
             for kind, word in KINDS.items():
@@ -45,5 +49,8 @@ def places():
 pois = places()
 if not pois:
     raise SystemExit("OpenStreetMap is not answering. The existing data is unchanged.")
+if ONLY:
+    old = json.loads((DATA / "pois.json").read_text(encoding="utf-8"))
+    pois = old + [p for p in pois if p not in old]
 (DATA / "pois.json").write_text(json.dumps(pois, indent=0, ensure_ascii=False), encoding="utf-8")
 print(len(pois), "places saved")

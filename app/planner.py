@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 NET = json.loads((DATA / "network.json").read_text(encoding="utf-8"))
 STOPS, LINES = NET["stops"], {l["id"]: l for l in NET["lines"]}
 FARES = NET["fares"]
-MAX_RIDES = 4
+MAX_RIDES = 4                # normally; two more are tried only if that finds nothing
 WALK_M_PER_MIN = 70          # an unhurried pace
 DETOUR = 1.3                 # streets are longer than straight lines
 MAX_WALK_M = 1500
@@ -109,18 +109,32 @@ def zone_fare(zones) -> float:
     return FARES["zones"][str(min(3, len(zones)))] if zones else 0.0
 
 
+def line_note(line: dict) -> str:
+    """What to check before relying on this service."""
+    if line.get("note"):
+        return line["note"]
+    if line.get("trips"):
+        return f"The {line['name']} bus runs only about {line['trips']} times a day, so check the departure times."
+    return ""
+
+
 def ride_leg(line: dict, i: int, j: int) -> Leg:
     seq = line["stops"]
     a, b = seq[i], seq[j]
     span = seq[min(i, j):max(i, j) + 1]
-    if line["minutes"]:
+    fare = line["flat_fare"]
+    if isinstance(fare, list):                  # some operators charge a different fare each way
+        fare = fare[0 if j > i else 1]
+    if line.get("pairs"):
+        minutes, fare = line["pairs"][f"{span[0]}|{span[-1]}"]
+    elif line["minutes"]:
         minutes = line["minutes"]
     else:
         km = sum(metres(stop_point(p).at, stop_point(q).at) for p, q in zip(span, span[1:])) / 1000 * 1.1
         minutes = max(2, round(km / line["kmh"] * 60))
     return Leg("ride", STOPS[a]["name"], STOPS[b]["name"], minutes, line["id"], line["name"], line["mode"],
-               STOPS[seq[-1] if j > i else seq[0]]["name"], math.ceil(line["headway"] / 2), 0,
-               frozenset(STOPS[s]["zone"] for s in span), line["flat_fare"], a, b)
+               STOPS[seq[-1] if j > i else seq[0]]["name"], line.get("wait") or math.ceil(line["headway"] / 2), 0,
+               frozenset(STOPS[s]["zone"] for s in span), fare, a, b, line_note(line))
 
 
 def walk_leg(a: Point, b: Point) -> Leg:
@@ -155,11 +169,16 @@ def _open_zones(j: Journey) -> frozenset:
     return z
 
 
+def walkable(*ids) -> bool:
+    """False if a stop's position is only known to the nearest town."""
+    return not any(STOPS[i].get("approx") for i in ids if i)
+
+
 def _nearby(p: Point, limit=MAX_WALK_M):
     if p.stop_id:
         yield p.stop_id, None
     for sid in STOPS:
-        if sid != p.stop_id:
+        if sid != p.stop_id and walkable(p.stop_id, sid):
             q = stop_point(sid)
             if metres(p.at, q.at) * DETOUR <= limit:
                 yield sid, walk_leg(p, q)
@@ -167,7 +186,7 @@ def _nearby(p: Point, limit=MAX_WALK_M):
 
 def search(origin: Point, dest: Point, blocked: frozenset = frozenset()) -> list[Journey]:
     """Every sensible journey, undominated on (minutes, fare, walking, rides)."""
-    direct = metres(origin.at, dest.at) * DETOUR
+    direct = metres(origin.at, dest.at) * DETOUR if walkable(origin.stop_id, dest.stop_id) else math.inf
     results: list = []
     if direct <= MAX_WALK_M:
         _keep(results, Journey([walk_leg(origin, dest)] if direct > 30 else []))
@@ -176,16 +195,18 @@ def search(origin: Point, dest: Point, blocked: frozenset = frozenset()) -> list
     frontier = []
     for sid, leg in _nearby(origin):
         frontier.append((sid, Journey([leg] if leg else [])))
-    for _ in range(MAX_RIDES):
+    for n in range(MAX_RIDES + 2):
+        if n >= MAX_RIDES and results:
+            break
         reached = []
         for sid, j in frontier:
-            used = {r.line_name for r in j.rides}
+            used = {r.line for r in j.rides}     # by route, so the two Red Line branches can connect
             for line in LINES.values():
-                if line["name"] in blocked or line["name"] in used or sid not in line["stops"]:
+                if line["name"] in blocked or line["id"] in used or sid not in line["stops"]:
                     continue
                 i = line["stops"].index(sid)
                 for k, other in enumerate(line["stops"]):
-                    if k == i or any(other in (l.start_id, l.end_id) for l in j.legs):
+                    if k == i or (k < i and line.get("oneway")) or any(other in (l.start_id, l.end_id) for l in j.legs):
                         continue
                     nj = Journey(j.legs + [ride_leg(line, i, k)])
                     if other in goal:
@@ -205,7 +226,7 @@ def _nearby_to(dest: Point):
     if dest.stop_id:
         yield dest.stop_id, None
     for sid in STOPS:
-        if sid != dest.stop_id:
+        if sid != dest.stop_id and walkable(sid, dest.stop_id):
             q = stop_point(sid)
             if metres(q.at, dest.at) * DETOUR <= MAX_WALK_M:
                 yield sid, walk_leg(q, dest)

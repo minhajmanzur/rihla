@@ -101,11 +101,15 @@ def check_journey(text: str, s: Session) -> dict:
     known = {l["name"].upper() for l in LINES.values()}
 
     if ride.mode == "bus":
-        if ride.line_name.upper() in codes or (ride.line_name == "29" and re.search(r"\b29\b", text)):
+        if ride.line_name.upper() in codes or re.search(rf"\b{re.escape(ride.line_name)}\b", text, re.I):
             return {"verdict": "match", "line": ride.line_name}
         if codes:
             return {"verdict": "mismatch", "line": sorted(codes)[0], "need": ride.line_name, "noun": "bus",
                     "unknown": sorted(codes)[0] not in known}
+    elif ride.mode == "rail" and not codes:
+        # The operator's name is on every train, so it can never confirm that this is the right one.
+        if "etihad rail" in low:
+            return {"verdict": "other", "note": "Your next ride is with Etihad Rail. Check the train number and platform on your ticket."}
     else:
         if ride.line_name.lower() in low:
             return {"verdict": "match", "line": ride.line_name}

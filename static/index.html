@@ -16,6 +16,11 @@
 <a class="skip skip-2" href="#trip">Skip to journey</a>
 <svg id="map" role="group" aria-label="Schematic map of the Rihla sample network" aria-describedby="map-summary"></svg>
 <p id="map-summary" class="sr"></p>
+<div class="zoom" role="group" aria-label="Map size">
+  <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+  <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+  <button id="zoom-all" type="button">Whole map</button>
+</div>
 <main class="talk">
   <header>
     <h1>Rihla <span lang="ar" dir="rtl">رحلة</span></h1>
@@ -24,11 +29,19 @@
   <div class="flow">
     <div id="hello">
       <h2>Where are you going?</h2>
-      <p>Ask out loud, or type. Tap a main station on the map. Change your mind whenever you like.</p>
+      <p>Ask out loud, or type. Tap any station on the map, or choose from the list. Change your mind whenever you like.</p>
       <p class="credit">Sample network. Times and fares are estimates, not live times. Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p>
     </div>
     <div id="log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation" tabindex="0"></div>
   </div>
+  <details id="stations">
+    <summary>Choose stations from a list</summary>
+    <form id="pick-form" aria-label="Choose stations">
+      <label>From <select id="from"><option value="">Pick a station</option></select></label>
+      <label>To <select id="to"><option value="">Pick a station</option></select></label>
+      <button type="submit">Plan this trip</button>
+    </form>
+  </details>
   <div id="tries" role="group" aria-label="Things to say"></div>
   <form id="form" aria-label="Message">
     <button id="mic" type="button" aria-pressed="false" aria-label="Speak your message" aria-describedby="voice-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>

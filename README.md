@@ -4,6 +4,8 @@ A voice guide for getting around by public transport. *Rihla* is Arabic for "jou
 
 **Try it live: [rihla-3eph.onrender.com](https://rihla-3eph.onrender.com)** (the first visit can take about a minute while the free server wakes up)
 
+It covers the full Dubai Metro, the RTA buses to Sharjah, Ajman, Abu Dhabi, Al Ain and Fujairah, the RAKTA buses to Ras Al Khaimah, and the open Etihad Rail stations.
+
 It plans a journey, keeps up when plans change, and uses the camera to read signs and describe what is nearby. The two halves share one memory: when you read a bus sign, Rihla checks it against the journey you are on.
 
 ## The five-step demo
@@ -42,12 +44,15 @@ To add Gemini, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`. Rihla the
 | | Examples |
 |---|---|
 | Plan | "Cheapest way from Sharjah to Dubai Mall", "make it the least walking", "fewest changes" |
+| Between emirates | "From RAK to Abu Dhabi", "Cheapest way from Ajman to Dubai Mall", "From Dubai train station to Abu Dhabi train station" |
 | Options | "What are my other options", "show me the fastest route", "where do I change?" |
 | Interrupt | "I need a pharmacy first", "skip the pharmacy", "take me to Dubai Frame instead" |
 | Disruption | "The Red Line is closed", "E306 is running again", "I missed my bus" |
 | Progress | "What's next?", "repeat", "I'm at Union" |
 | Look | "What is in front of me?", "Read the sign", "Is this my bus?", "Find the bus", "Where is the entrance?" |
 | Remember | "Remember this as the north gate", "Where was the north gate?" |
+
+You can also press any station on the map, or open **Choose stations from a list** and pick From and To.
 
 Press Speak, or the space bar, to talk over Rihla. Escape stops it speaking.
 
@@ -68,7 +73,7 @@ Rihla targets WCAG 2.2 AA.
 
 - Everything works by keyboard and by screen reader. There are skip links to the message box and the journey.
 - Replies are announced through a live region (`role="log"`, `aria-live="polite"`).
-- The map has a text description of the route, and each selectable station is a button with a name. On a phone, only main stations can be tapped, so targets stay at least 48 px apart. Keyboard users can reach every selectable station.
+- The map has a text description of the route, and every station is a button with a name. The map is one Tab stop, and the arrow keys move between stations. A press picks the closest station; if two are equally close, the map zooms in instead of guessing. The same stations, plus four bus stations beside the metro, are in a plain From and To list.
 - Every control has a touch target of at least 48 px. Focus outlines are clear.
 - Colours meet at least 4.5:1 contrast. Information is never shown by colour alone: lines have text names, and the current step has a "Now" tag.
 - Text reflows at 200% zoom and at 320 px width without sideways scrolling.
@@ -86,13 +91,14 @@ speech or typing -> command (rules, then Gemini if needed) -> planner or vision 
 - **Stops on the way**: each nearby pharmacy is tried at each point in the trip, and the best whole journey wins. It is chosen again if the route changes.
 - **Vision in the browser** (`static/app.js`): TensorFlow.js COCO-SSD finds objects and Tesseract.js reads text on the device. To read signs it also tries light-on-dark and dark-on-light contrast.
 - **Wording** (`app/vision.py`): one place writes all spoken replies. Confidence becomes "I can see", "there is probably" or "there may be". Sign checks compare the bus code on the sign with the lines in your current journey.
-- **Map** (`static/map.js`): a hand-drawn schematic of the coast, creek and skyline. Your route is drawn across it, and tapping a main station sets the station or destination. Taps pause while the map moves, so a target never shifts under your finger.
+- **Map** (`static/map.js`): a hand-drawn schematic of the coast, creek and skyline. Your route is drawn across it, and pressing a station sets your destination or start. Drag, scroll, pinch or use the buttons to zoom.
 - **Landmarks**: signs and fixed objects are remembered with a compass bearing if the phone provides one, so Rihla can say which way they are after you turn.
 
 ## Limits
 
 - **Not a safety device.** Rihla can be wrong or miss things. Never rely on it to decide whether it is safe to move, cross or board.
-- **The network is a hand-made sample**: Dubai Metro main stations and 9 bus routes. Stop positions, running times, fares and zones are estimates and may be out of date. RTA's official feed needs approval, and there are no live departures.
+- **The network is a hand-made sample**: every Dubai Metro station, the main intercity buses and six Etihad Rail stations. It does not include city bus networks, the Dubai Tram or Umm Al Quwain. Intercity fares and trip counts were read from published timetables in November and December 2026. Zones, waits, some running times and the MR1 fare are estimates (marked in `scripts/build_network.py`), and anything may be out of date.
+- **Few departures**: some services run only a few times a day, and Etihad Rail must be booked. Rihla warns about this, but its journey times do not include a long wait for the next departure. RTA's official feed needs approval, and there are no live departures.
 - Without Gemini, vision cannot recognise doors, stairs or painted crossings in words, and reads English only.
 - The on-device vision models load from a CDN, so the first photo question needs a connection.
 - Speech recognition and spoken replies use the browser's Web Speech API. Recognition may send audio to the browser's maker. Some browsers do not support either, and Rihla then says so and keeps typing available.
@@ -106,11 +112,11 @@ speech or typing -> command (rules, then Gemini if needed) -> planner or vision 
 .\.venv\Scripts\python -m pytest -q
 ```
 
-The 76 automated tests cover the planner and the four preferences, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
+The 115 automated tests cover the planner and the four preferences, every station being selectable and reachable, intercity fares, stations that are not open yet, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
 
 ## Develop
 
-`scripts/build_network.py` writes the network. `scripts/refresh_osm.py` refreshes pharmacies, ATMs, toilets, supermarkets and cafes.
+`scripts/build_network.py` writes the network. `scripts/refresh_osm.py` (optionally followed by stop ids) refreshes pharmacies, ATMs, toilets, supermarkets and cafes.
 
 Key files: `app/main.py` (HTTP API), `app/dialogue.py` (commands and replies), `app/planner.py` (routes, times, fares), `app/vision.py` (wording for what the camera sees), `app/llm.py` (optional Gemini layer), `static/` (page, styles, app and map).
 

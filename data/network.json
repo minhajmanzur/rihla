@@ -1,5 +1,5 @@
 {
- "notice": "Curated demo network. Fares and running times are estimates. Check the RTA S'hail app before travelling.",
+ "notice": "Curated sample network. Fares and running times are estimates. Check the RTA S'hail app before travelling.",
  "fares": {
   "zones": {
    "1": 3,
@@ -11,8 +11,8 @@
  "stops": {
   "jubail": {
    "name": "Al Jubail Bus Station",
-   "lat": 25.3513,
-   "lon": 55.379,
+   "lat": 25.3504,
+   "lon": 55.3817,
    "zone": 0,
    "aliases": [
     "sharjah",
@@ -20,7 +20,9 @@
     "jubail",
     "sharjah bus station",
     "rolla"
-   ]
+   ],
+   "area": "Sharjah",
+   "kind": "bus"
   },
   "muwaileh": {
    "name": "Muwaileh Bus Terminal",
@@ -30,17 +32,23 @@
    "aliases": [
     "muwaileh",
     "muwailih"
-   ]
+   ],
+   "area": "Sharjah",
+   "kind": "bus"
   },
   "abudhabi": {
    "name": "Abu Dhabi Central Bus Station",
-   "lat": 24.471,
-   "lon": 54.373,
+   "lat": 24.4706,
+   "lon": 54.3766,
    "zone": 0,
    "aliases": [
     "abu dhabi",
-    "abu dhabi bus station"
-   ]
+    "abu dhabi bus station",
+    "abu dhabi main bus station",
+    "al wahda bus station"
+   ],
+   "area": "Abu Dhabi",
+   "kind": "bus"
   },
   "centrepoint": {
    "name": "Centrepoint",
@@ -49,7 +57,9 @@
    "zone": 5,
    "aliases": [
     "rashidiya"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "emirates": {
    "name": "Emirates",
@@ -58,7 +68,9 @@
    "zone": 5,
    "aliases": [
     "emirates station"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "t3": {
    "name": "Airport Terminal 3",
@@ -69,7 +81,9 @@
     "terminal 3",
     "dubai airport",
     "dxb"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "t1": {
    "name": "Airport Terminal 1",
@@ -78,16 +92,21 @@
    "zone": 5,
    "aliases": [
     "terminal 1"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "ggico": {
-   "name": "GGICO",
-   "lat": 25.2497,
+   "name": "Al Garhoud",
+   "lat": 25.2495,
    "lon": 55.34,
    "zone": 5,
    "aliases": [
-    "al garhoud"
-   ]
+    "ggico",
+    "garhoud"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "dcc": {
    "name": "Deira City Centre",
@@ -98,7 +117,9 @@
     "city centre deira",
     "city center deira",
     "deira city center"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "rigga": {
    "name": "Al Rigga",
@@ -107,7 +128,9 @@
    "zone": 5,
    "aliases": [
     "rigga"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "union": {
    "name": "Union",
@@ -118,7 +141,9 @@
     "union square",
     "union station",
     "deira"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "burjuman": {
    "name": "BurJuman",
@@ -127,7 +152,9 @@
    "zone": 6,
    "aliases": [
     "bur juman"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "adcb": {
    "name": "ADCB",
@@ -137,7 +164,9 @@
    "aliases": [
     "karama",
     "al karama"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "max": {
    "name": "Max",
@@ -148,7 +177,9 @@
     "al jafiliya",
     "jafiliya",
     "max station"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "wtc": {
    "name": "World Trade Centre",
@@ -158,7 +189,9 @@
    "aliases": [
     "trade centre",
     "world trade center"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "towers": {
    "name": "Emirates Towers",
@@ -167,7 +200,9 @@
    "zone": 6,
    "aliases": [
     "museum of the future"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "difc": {
    "name": "Financial Centre",
@@ -177,7 +212,9 @@
    "aliases": [
     "difc",
     "financial center"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "burjkhalifa": {
    "name": "Burj Khalifa/Dubai Mall Metro",
@@ -187,7 +224,9 @@
    "aliases": [
     "burj khalifa station",
     "dubai mall metro"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "dubaimall": {
    "name": "Dubai Mall",
@@ -200,23 +239,31 @@
     "dubai fountain",
     "downtown dubai",
     "downtown"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "bus"
   },
   "businessbay": {
    "name": "Business Bay",
    "lat": 25.1913,
    "lon": 55.2605,
    "zone": 6,
-   "aliases": []
+   "aliases": [],
+   "area": "Dubai",
+   "kind": "metro"
   },
-  "onpassive": {
-   "name": "Onpassive",
-   "lat": 25.1552,
+  "garmin": {
+   "name": "Garmin",
+   "lat": 25.1556,
    "lon": 55.2285,
    "zone": 2,
    "aliases": [
-    "al safa"
-   ]
+    "onpassive",
+    "al safa",
+    "noor bank"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "equiti": {
    "name": "Equiti",
@@ -225,7 +272,9 @@
    "zone": 2,
    "aliases": [
     "umm al sheif"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "moe": {
    "name": "Mall of the Emirates",
@@ -235,17 +284,23 @@
    "aliases": [
     "ski dubai",
     "emirates mall"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
-  "mashreq": {
-   "name": "Mashreq",
+  "insurancemarket": {
+   "name": "InsuranceMarket",
    "lat": 25.1148,
-   "lon": 55.1907,
+   "lon": 55.1909,
    "zone": 2,
    "aliases": [
+    "insurance market",
+    "mashreq",
     "al barsha",
     "barsha"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "internetcity": {
    "name": "Dubai Internet City",
@@ -255,7 +310,22 @@
    "aliases": [
     "internet city",
     "media city"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "fardan": {
+   "name": "Al Fardan Exchange",
+   "lat": 25.0889,
+   "lon": 55.1582,
+   "zone": 2,
+   "aliases": [
+    "al fardan",
+    "al khail",
+    "nakheel dubai"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "sobha": {
    "name": "Sobha Realty",
@@ -265,7 +335,9 @@
    "aliases": [
     "dubai marina",
     "marina"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "dmcc": {
    "name": "DMCC",
@@ -275,16 +347,21 @@
    "aliases": [
     "jlt",
     "jumeirah lakes towers"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
-  "jabalali": {
-   "name": "Jabal Ali",
-   "lat": 25.0577,
-   "lon": 55.127,
+  "nationalpaints": {
+   "name": "National Paints",
+   "lat": 25.0579,
+   "lon": 55.1274,
    "zone": 2,
    "aliases": [
+    "jabal ali",
     "jebel ali"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "ibnbattuta": {
    "name": "Ibn Battuta",
@@ -292,18 +369,111 @@
    "lon": 55.1172,
    "zone": 1,
    "aliases": [
-    "ibn battuta mall"
-   ]
+    "ibn battuta mall",
+    "ibn battuta bus station"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "energy": {
+   "name": "Energy",
+   "lat": 25.0263,
+   "lon": 55.1013,
+   "zone": 1,
+   "aliases": [
+    "energy station"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "danube": {
+   "name": "Danube",
+   "lat": 25.0013,
+   "lon": 55.0957,
+   "zone": 1,
+   "aliases": [
+    "danube station"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "lifepharmacy": {
+   "name": "Life Pharmacy",
+   "lat": 24.9776,
+   "lon": 55.0911,
+   "zone": 1,
+   "aliases": [
+    "uae exchange",
+    "life pharmacy metro"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "gardens": {
+   "name": "The Gardens",
+   "lat": 25.0435,
+   "lon": 55.135,
+   "zone": 1,
+   "aliases": [
+    "gardens"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "discovery": {
+   "name": "Discovery Gardens",
+   "lat": 25.0353,
+   "lon": 55.1454,
+   "zone": 1,
+   "aliases": [],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "furjan": {
+   "name": "Al Furjan",
+   "lat": 25.0305,
+   "lon": 55.1522,
+   "zone": 1,
+   "aliases": [
+    "furjan"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "jge": {
+   "name": "Jumeirah Golf Estates",
+   "lat": 25.0178,
+   "lon": 55.1633,
+   "zone": 1,
+   "aliases": [
+    "golf estates"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "dip": {
+   "name": "Dubai Investment Park",
+   "lat": 25.0052,
+   "lon": 55.1557,
+   "zone": 1,
+   "aliases": [
+    "dubai investments park",
+    "dip"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "expo": {
    "name": "Expo 2020",
-   "lat": 24.9636,
-   "lon": 55.1484,
+   "lat": 24.9635,
+   "lon": 55.1461,
    "zone": 1,
    "aliases": [
     "expo city",
     "expo"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "etisalat": {
    "name": "e& (Etisalat)",
@@ -313,8 +483,11 @@
    "aliases": [
     "etisalat",
     "etisalat by e&",
-    "e&"
-   ]
+    "e&",
+    "etisalat bus station"
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "qusais": {
    "name": "Al Qusais",
@@ -323,7 +496,9 @@
    "zone": 5,
    "aliases": [
     "qusais"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "freezone": {
    "name": "Dubai Airport Free Zone",
@@ -333,7 +508,9 @@
    "aliases": [
     "airport free zone",
     "dafza"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "nahda": {
    "name": "Al Nahda",
@@ -343,7 +520,9 @@
    "aliases": [
     "al nahda dubai",
     "nahda"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "stadium": {
    "name": "Stadium",
@@ -352,7 +531,9 @@
    "zone": 5,
    "aliases": [
     "stadium bus station"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "qiyadah": {
    "name": "Al Qiyadah",
@@ -361,7 +542,9 @@
    "zone": 5,
    "aliases": [
     "qiyadah"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "abuhail": {
    "name": "Abu Hail",
@@ -370,7 +553,9 @@
    "zone": 5,
    "aliases": [
     "abu hail station"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "abubaker": {
    "name": "Abu Baker Al Siddique",
@@ -379,14 +564,18 @@
    "zone": 5,
    "aliases": [
     "abu baker"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "salahdin": {
    "name": "Salah Al Din",
    "lat": 25.2703,
    "lon": 55.3205,
    "zone": 5,
-   "aliases": []
+   "aliases": [],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "baniyas": {
    "name": "Baniyas Square",
@@ -395,7 +584,9 @@
    "zone": 5,
    "aliases": [
     "baniyas"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "goldsouq": {
    "name": "Gold Souq",
@@ -405,7 +596,9 @@
    "aliases": [
     "the gold souk",
     "gold souk"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "alras": {
    "name": "Al Ras",
@@ -414,7 +607,9 @@
    "zone": 5,
    "aliases": [
     "ras"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "ghubaiba": {
    "name": "Al Ghubaiba",
@@ -424,24 +619,32 @@
    "aliases": [
     "ghubaiba",
     "al ghubaiba bus station"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
-  "fahidi": {
-   "name": "Al Fahidi",
+  "sharafdg": {
+   "name": "Sharaf DG",
    "lat": 25.2582,
-   "lon": 55.2977,
+   "lon": 55.2975,
    "zone": 6,
    "aliases": [
+    "al fahidi",
+    "fahidi",
     "bur dubai",
     "meena bazaar"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "oudmetha": {
    "name": "Oud Metha",
    "lat": 25.2437,
    "lon": 55.316,
    "zone": 6,
-   "aliases": []
+   "aliases": [],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "healthcare": {
    "name": "Dubai Healthcare City",
@@ -450,7 +653,9 @@
    "zone": 6,
    "aliases": [
     "healthcare city"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "jadaf": {
    "name": "Al Jadaf",
@@ -459,7 +664,9 @@
    "zone": 6,
    "aliases": [
     "jaddaf"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
   },
   "creek": {
    "name": "Creek",
@@ -468,7 +675,285 @@
    "zone": 6,
    "aliases": [
     "creek station"
-   ]
+   ],
+   "area": "Dubai",
+   "kind": "metro"
+  },
+  "jafiliyabus": {
+   "name": "Al Jafiliya Bus Station",
+   "lat": 25.2327,
+   "lon": 55.2924,
+   "zone": 6,
+   "aliases": [],
+   "area": "Dubai",
+   "kind": "bus"
+  },
+  "karamabus": {
+   "name": "Al Karama Bus Station",
+   "lat": 25.2378,
+   "lon": 55.303,
+   "zone": 6,
+   "aliases": [],
+   "area": "Dubai",
+   "kind": "bus"
+  },
+  "oudmethabus": {
+   "name": "Oud Metha Bus Station",
+   "lat": 25.2445,
+   "lon": 55.3132,
+   "zone": 6,
+   "aliases": [],
+   "area": "Dubai",
+   "kind": "bus"
+  },
+  "satwabus": {
+   "name": "Al Satwa Bus Station",
+   "lat": 25.2285,
+   "lon": 55.2745,
+   "zone": 6,
+   "aliases": [
+    "satwa",
+    "al satwa"
+   ],
+   "area": "Dubai",
+   "kind": "bus"
+  },
+  "ajman": {
+   "name": "Al Musalla Bus Station, Ajman",
+   "lat": 25.4114,
+   "lon": 55.4461,
+   "zone": 0,
+   "aliases": [
+    "ajman",
+    "ajman bus station",
+    "al musalla",
+    "al musalla bus station",
+    "al musallah bus station",
+    "musalla"
+   ],
+   "area": "Ajman",
+   "kind": "bus"
+  },
+  "rak": {
+   "name": "RAK Bus Station, Al Dhait",
+   "lat": 25.7352,
+   "lon": 55.8895,
+   "zone": 0,
+   "aliases": [
+    "ras al khaimah",
+    "ras al khaima",
+    "ras al-khaimah",
+    "rak",
+    "r a k",
+    "rak bus station",
+    "ras al khaimah bus station",
+    "al dhait"
+   ],
+   "area": "Ras Al Khaimah",
+   "kind": "bus"
+  },
+  "nakheelrak": {
+   "name": "Al Nakheel Bus Station, RAK",
+   "lat": 25.7966,
+   "lon": 55.9706,
+   "zone": 0,
+   "aliases": [
+    "al nakheel",
+    "nakheel",
+    "al nakheel bus station"
+   ],
+   "area": "Ras Al Khaimah",
+   "kind": "bus"
+  },
+  "fujairah": {
+   "name": "Fujairah Bus Station",
+   "lat": 25.1216,
+   "lon": 56.294,
+   "zone": 0,
+   "aliases": [
+    "fujairah"
+   ],
+   "area": "Fujairah",
+   "kind": "bus"
+  },
+  "alain": {
+   "name": "Al Ain Bus Station",
+   "lat": 24.2192,
+   "lon": 55.7716,
+   "zone": 0,
+   "aliases": [
+    "al ain",
+    "al ain central bus station"
+   ],
+   "area": "Abu Dhabi",
+   "kind": "bus"
+  },
+  "dxbrail": {
+   "name": "Dubai Etihad Rail Station",
+   "lat": 25.0171,
+   "lon": 55.1678,
+   "zone": 0,
+   "aliases": [
+    "etihad rail",
+    "etihad rail station",
+    "al yalayis",
+    "al yalayis station",
+    "dubai al yalayis station",
+    "dubai train station",
+    "dubai train",
+    "dubai railway station",
+    "dubai railway",
+    "dubai rail station",
+    "dubai etihad rail station",
+    "dubai etihad rail",
+    "etihad rail dubai",
+    "etihad rail station dubai",
+    "etihad rail station in dubai"
+   ],
+   "area": "Dubai",
+   "kind": "train"
+  },
+  "adrail": {
+   "name": "Abu Dhabi Etihad Rail Station",
+   "lat": 24.3339,
+   "lon": 54.5297,
+   "zone": 0,
+   "aliases": [
+    "mohamed bin zayed city",
+    "mohammed bin zayed city",
+    "mbz city",
+    "abu dhabi train station",
+    "abu dhabi train",
+    "abu dhabi railway station",
+    "abu dhabi railway",
+    "abu dhabi rail station",
+    "abu dhabi etihad rail station",
+    "abu dhabi etihad rail",
+    "etihad rail abu dhabi",
+    "etihad rail station abu dhabi",
+    "etihad rail station in abu dhabi",
+    "mohamed bin zayed city train station",
+    "mohamed bin zayed city train",
+    "mohamed bin zayed city railway station",
+    "mohamed bin zayed city railway",
+    "mohamed bin zayed city rail station",
+    "mohamed bin zayed city etihad rail station",
+    "mohamed bin zayed city etihad rail",
+    "etihad rail mohamed bin zayed city",
+    "etihad rail station mohamed bin zayed city",
+    "etihad rail station in mohamed bin zayed city"
+   ],
+   "area": "Abu Dhabi",
+   "kind": "train"
+  },
+  "fujrail": {
+   "name": "Fujairah Etihad Rail Station",
+   "lat": 25.1683,
+   "lon": 56.3456,
+   "zone": 0,
+   "aliases": [
+    "al hilal city",
+    "fujairah train station",
+    "fujairah train",
+    "fujairah railway station",
+    "fujairah railway",
+    "fujairah rail station",
+    "fujairah etihad rail station",
+    "fujairah etihad rail",
+    "etihad rail fujairah",
+    "etihad rail station fujairah",
+    "etihad rail station in fujairah",
+    "al hilal city train station",
+    "al hilal city train",
+    "al hilal city railway station",
+    "al hilal city railway",
+    "al hilal city rail station",
+    "al hilal city etihad rail station",
+    "al hilal city etihad rail",
+    "etihad rail al hilal city",
+    "etihad rail station al hilal city",
+    "etihad rail station in al hilal city"
+   ],
+   "area": "Fujairah",
+   "kind": "train"
+  },
+  "dhaidrail": {
+   "name": "Al Dhaid Etihad Rail Station",
+   "lat": 25.288,
+   "lon": 55.881,
+   "zone": 0,
+   "aliases": [
+    "al dhaid",
+    "dhaid",
+    "al dhaid train station",
+    "al dhaid train",
+    "al dhaid railway station",
+    "al dhaid railway",
+    "al dhaid rail station",
+    "al dhaid etihad rail station",
+    "al dhaid etihad rail",
+    "etihad rail al dhaid",
+    "etihad rail station al dhaid",
+    "etihad rail station in al dhaid",
+    "dhaid train station",
+    "dhaid train",
+    "dhaid railway station",
+    "dhaid railway",
+    "dhaid rail station",
+    "dhaid etihad rail station",
+    "dhaid etihad rail",
+    "etihad rail dhaid",
+    "etihad rail station dhaid",
+    "etihad rail station in dhaid"
+   ],
+   "area": "Sharjah",
+   "kind": "train",
+   "approx": true
+  },
+  "mzayedrail": {
+   "name": "Madinat Zayed Etihad Rail Station",
+   "lat": 23.652,
+   "lon": 53.704,
+   "zone": 0,
+   "aliases": [
+    "madinat zayed",
+    "zayed city",
+    "madinat zayed train station",
+    "madinat zayed train",
+    "madinat zayed railway station",
+    "madinat zayed railway",
+    "madinat zayed rail station",
+    "madinat zayed etihad rail station",
+    "madinat zayed etihad rail",
+    "etihad rail madinat zayed",
+    "etihad rail station madinat zayed",
+    "etihad rail station in madinat zayed"
+   ],
+   "area": "Abu Dhabi",
+   "kind": "train",
+   "approx": true
+  },
+  "liwarail": {
+   "name": "Liwa Etihad Rail Station",
+   "lat": 23.133,
+   "lon": 53.77,
+   "zone": 0,
+   "aliases": [
+    "liwa",
+    "liwa train station",
+    "liwa train",
+    "liwa railway station",
+    "liwa railway",
+    "liwa rail station",
+    "liwa etihad rail station",
+    "liwa etihad rail",
+    "etihad rail liwa",
+    "etihad rail station liwa",
+    "etihad rail station in liwa"
+   ],
+   "area": "Abu Dhabi",
+   "kind": "train",
+   "approx": true
   }
  },
  "lines": [
@@ -493,14 +978,20 @@
     "difc",
     "burjkhalifa",
     "businessbay",
-    "onpassive",
+    "garmin",
     "equiti",
     "moe",
-    "mashreq",
+    "insurancemarket",
     "internetcity",
+    "fardan",
     "sobha",
     "dmcc",
-    "jabalali",
+    "nationalpaints",
+    "gardens",
+    "discovery",
+    "furjan",
+    "jge",
+    "dip",
     "expo"
    ],
    "headway": 8,
@@ -533,15 +1024,19 @@
     "difc",
     "burjkhalifa",
     "businessbay",
-    "onpassive",
+    "garmin",
     "equiti",
     "moe",
-    "mashreq",
+    "insurancemarket",
     "internetcity",
+    "fardan",
     "sobha",
     "dmcc",
-    "jabalali",
-    "ibnbattuta"
+    "nationalpaints",
+    "ibnbattuta",
+    "energy",
+    "danube",
+    "lifepharmacy"
    ],
    "headway": 8,
    "kmh": 42,
@@ -549,7 +1044,7 @@
    "minutes": null,
    "towards": [
     "centrepoint",
-    "ibnbattuta"
+    "lifepharmacy"
    ]
   },
   {
@@ -571,7 +1066,7 @@
     "goldsouq",
     "alras",
     "ghubaiba",
-    "fahidi",
+    "sharafdg",
     "burjuman",
     "oudmetha",
     "healthcare",
@@ -700,11 +1195,437 @@
    "headway": 20,
    "kmh": 0,
    "flat_fare": 25,
-   "minutes": 110,
+   "minutes": 105,
    "towards": [
     "ibnbattuta",
     "abudhabi"
    ]
+  },
+  {
+   "id": "E100",
+   "name": "E100",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "abudhabi"
+   ],
+   "headway": 28,
+   "kmh": 0,
+   "flat_fare": 30,
+   "minutes": 130,
+   "towards": [
+    "ghubaiba",
+    "abudhabi"
+   ]
+  },
+  {
+   "id": "E201",
+   "name": "E201",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "alain"
+   ],
+   "headway": 54,
+   "kmh": 0,
+   "flat_fare": 30,
+   "minutes": 135,
+   "towards": [
+    "ghubaiba",
+    "alain"
+   ],
+   "trips": 20,
+   "wait": 30
+  },
+  {
+   "id": "E400",
+   "name": "E400",
+   "mode": "bus",
+   "stops": [
+    "union",
+    "ajman"
+   ],
+   "headway": 20,
+   "kmh": 0,
+   "flat_fare": 15,
+   "minutes": 58,
+   "towards": [
+    "union",
+    "ajman"
+   ]
+  },
+  {
+   "id": "E411",
+   "name": "E411",
+   "mode": "bus",
+   "stops": [
+    "etisalat",
+    "ajman"
+   ],
+   "headway": 68,
+   "kmh": 0,
+   "flat_fare": 15,
+   "minutes": 51,
+   "towards": [
+    "etisalat",
+    "ajman"
+   ],
+   "trips": 16,
+   "wait": 30
+  },
+  {
+   "id": "E700",
+   "name": "E700",
+   "mode": "bus",
+   "stops": [
+    "etisalat",
+    "fujairah"
+   ],
+   "headway": 108,
+   "kmh": 0,
+   "flat_fare": 30,
+   "minutes": 119,
+   "towards": [
+    "etisalat",
+    "fujairah"
+   ],
+   "trips": 10,
+   "wait": 30
+  },
+  {
+   "id": "112",
+   "name": "112",
+   "mode": "bus",
+   "stops": [
+    "jubail",
+    "ajman"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": 6,
+   "minutes": 35,
+   "towards": [
+    "jubail",
+    "ajman"
+   ]
+  },
+  {
+   "id": "117",
+   "name": "117",
+   "mode": "bus",
+   "stops": [
+    "jubail",
+    "abudhabi"
+   ],
+   "headway": 45,
+   "kmh": 0,
+   "flat_fare": [
+    33,
+    30
+   ],
+   "minutes": 160,
+   "towards": [
+    "jubail",
+    "abudhabi"
+   ]
+  },
+  {
+   "id": "116",
+   "name": "116",
+   "mode": "bus",
+   "stops": [
+    "jubail",
+    "fujairah"
+   ],
+   "headway": 64,
+   "kmh": 0,
+   "flat_fare": 30,
+   "minutes": 145,
+   "towards": [
+    "jubail",
+    "fujairah"
+   ],
+   "trips": 17,
+   "wait": 30,
+   "oneway": true
+  },
+  {
+   "id": "115",
+   "name": "115",
+   "mode": "bus",
+   "stops": [
+    "jubail",
+    "rak"
+   ],
+   "headway": 64,
+   "kmh": 0,
+   "flat_fare": 30,
+   "minutes": 120,
+   "towards": [
+    "jubail",
+    "rak"
+   ],
+   "trips": 17,
+   "wait": 30,
+   "oneway": true
+  },
+  {
+   "id": "RAK-SHJ",
+   "name": "RAKTA Sharjah",
+   "mode": "bus",
+   "stops": [
+    "rak",
+    "jubail"
+   ],
+   "headway": 72,
+   "kmh": 0,
+   "flat_fare": 27,
+   "minutes": 110,
+   "towards": [
+    "rak",
+    "jubail"
+   ],
+   "trips": 15,
+   "wait": 30,
+   "oneway": true
+  },
+  {
+   "id": "RAK-DXB",
+   "name": "RAKTA Dubai",
+   "mode": "bus",
+   "stops": [
+    "rak",
+    "union"
+   ],
+   "headway": 57,
+   "kmh": 0,
+   "flat_fare": [
+    27,
+    30
+   ],
+   "minutes": 110,
+   "towards": [
+    "rak",
+    "union"
+   ],
+   "trips": 19,
+   "wait": 30
+  },
+  {
+   "id": "RAK-AJM",
+   "name": "RAKTA Ajman",
+   "mode": "bus",
+   "stops": [
+    "rak",
+    "ajman"
+   ],
+   "headway": 108,
+   "kmh": 0,
+   "flat_fare": [
+    20,
+    25
+   ],
+   "minutes": 80,
+   "towards": [
+    "rak",
+    "ajman"
+   ],
+   "trips": 10,
+   "wait": 30
+  },
+  {
+   "id": "RAK-AUH",
+   "name": "RAKTA Abu Dhabi",
+   "mode": "bus",
+   "stops": [
+    "rak",
+    "abudhabi"
+   ],
+   "headway": 360,
+   "kmh": 0,
+   "flat_fare": [
+    50,
+    35
+   ],
+   "minutes": 180,
+   "towards": [
+    "rak",
+    "abudhabi"
+   ],
+   "trips": 3,
+   "wait": 30
+  },
+  {
+   "id": "RAK-ORANGE",
+   "name": "RAK Orange Line",
+   "mode": "bus",
+   "stops": [
+    "rak",
+    "nakheelrak"
+   ],
+   "headway": 54,
+   "kmh": 0,
+   "flat_fare": 8,
+   "minutes": 30,
+   "towards": [
+    "rak",
+    "nakheelrak"
+   ],
+   "trips": 20,
+   "wait": 30
+  },
+  {
+   "id": "AJM-AUH",
+   "name": "Ajman to Abu Dhabi",
+   "mode": "bus",
+   "stops": [
+    "ajman",
+    "abudhabi"
+   ],
+   "headway": 270,
+   "kmh": 0,
+   "flat_fare": 35,
+   "minutes": 180,
+   "towards": [
+    "ajman",
+    "abudhabi"
+   ],
+   "trips": 4,
+   "wait": 30,
+   "note": "The bus between Ajman and Abu Dhabi runs about 4 times a day from Ajman and twice a day from Abu Dhabi, so check the departure times."
+  },
+  {
+   "id": "CX90",
+   "name": "CX90",
+   "mode": "bus",
+   "stops": [
+    "abudhabi",
+    "alain"
+   ],
+   "headway": 51,
+   "kmh": 0,
+   "flat_fare": 30,
+   "minutes": 150,
+   "towards": [
+    "abudhabi",
+    "alain"
+   ],
+   "trips": 21,
+   "wait": 30
+  },
+  {
+   "id": "MR1",
+   "name": "MR1",
+   "mode": "bus",
+   "stops": [
+    "abudhabi",
+    "adrail"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": 3.5,
+   "minutes": 50,
+   "towards": [
+    "abudhabi",
+    "adrail"
+   ],
+   "note": "The MR1 runs in the daytime only, from about 6:30 am to 5:20 pm from the bus station."
+  },
+  {
+   "id": "ER-DXB",
+   "name": "Etihad Rail",
+   "mode": "rail",
+   "stops": [
+    "adrail",
+    "dxbrail"
+   ],
+   "headway": 216,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "adrail",
+    "dxbrail"
+   ],
+   "trips": 5,
+   "wait": 20,
+   "pairs": {
+    "adrail|dxbrail": [
+     70,
+     39
+    ]
+   },
+   "note": "Etihad Rail runs about 5 times a day on this route. Book ahead and arrive 20 minutes early. The fare shown is the lowest Comfort fare and can be much higher."
+  },
+  {
+   "id": "ER-FUJ",
+   "name": "Etihad Rail",
+   "mode": "rail",
+   "stops": [
+    "adrail",
+    "dhaidrail",
+    "fujrail"
+   ],
+   "headway": 540,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "adrail",
+    "fujrail"
+   ],
+   "trips": 2,
+   "wait": 20,
+   "pairs": {
+    "adrail|dhaidrail": [
+     92,
+     59
+    ],
+    "dhaidrail|fujrail": [
+     25,
+     19
+    ],
+    "adrail|fujrail": [
+     119,
+     55
+    ]
+   },
+   "note": "Etihad Rail runs about 2 times a day on this route. Book ahead and arrive 20 minutes early. The fare shown is the lowest Comfort fare and can be much higher."
+  },
+  {
+   "id": "ER-LIW",
+   "name": "Etihad Rail",
+   "mode": "rail",
+   "stops": [
+    "adrail",
+    "mzayedrail",
+    "liwarail"
+   ],
+   "headway": 270,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "adrail",
+    "liwarail"
+   ],
+   "trips": 4,
+   "wait": 20,
+   "pairs": {
+    "adrail|mzayedrail": [
+     53,
+     49
+    ],
+    "mzayedrail|liwarail": [
+     27,
+     19
+    ],
+    "adrail|liwarail": [
+     80,
+     59
+    ]
+   },
+   "note": "Etihad Rail runs about 4 times a day on this route. Book ahead and arrive 20 minutes early. The fare shown is the lowest Comfort fare and can be much higher. Liwa trains are only confirmed until 3 January 2027."
   },
   {
    "id": "29",
@@ -740,5 +1661,30 @@
     "dubaimall"
    ]
   }
- ]
+ ],
+ "planned": {
+  "checked": "December 2026",
+  "stations": [
+   {
+    "name": "Sharjah University City",
+    "due": "30 March 2027",
+    "match": "university city"
+   },
+   {
+    "name": "Mirfa",
+    "due": "early January 2027",
+    "match": "mirfa"
+   },
+   {
+    "name": "Al Dhannah",
+    "due": "early January 2027",
+    "match": "dhannah|ruwais"
+   },
+   {
+    "name": "Al Sila",
+    "due": "early January 2027",
+    "match": "al sila"
+   }
+  ]
+ }
 }

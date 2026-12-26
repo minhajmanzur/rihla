@@ -5,10 +5,10 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from . import dialogue, llm, vision
-from .planner import FARES, NET, Journey, rank
+from .planner import NET, STOPS, rank
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
 app = FastAPI(title="Rihla")
@@ -35,7 +35,17 @@ Sid = Field(min_length=16, max_length=64, pattern=r"^[\w-]+$")
 
 class Say(BaseModel):
     session: str = Sid
-    text: str = Field(min_length=1, max_length=400)
+    text: str = Field("", max_length=400)
+    origin_id: str = Field("", max_length=30)          # set when a station is picked instead of spoken
+    destination_id: str = Field("", max_length=30)
+
+    @model_validator(mode="after")
+    def something_asked(self):
+        if not (self.text.strip() or self.origin_id or self.destination_id):
+            raise ValueError("Say something, or pick a station")
+        if any(i and i not in STOPS for i in (self.origin_id, self.destination_id)):
+            raise ValueError("Unknown station")
+        return self
 
 
 class Found(BaseModel):
@@ -62,7 +72,7 @@ class Look(BaseModel):
 
 
 def leg(l):
-    return {k: getattr(l, k) for k in ("kind", "start", "end", "minutes", "line_name", "mode", "towards", "wait", "metres", "line", "start_id", "end_id")}
+    return {k: getattr(l, k) for k in ("kind", "start", "end", "minutes", "line_name", "mode", "towards", "wait", "metres", "line", "start_id", "end_id", "note")}
 
 
 def state(s: dialogue.Session) -> dict:
@@ -84,14 +94,18 @@ def state(s: dialogue.Session) -> dict:
 
 @app.get("/api/config")
 def config():
-    return {"gemini": llm.enabled(), "notice": NET["notice"]}
+    return {"gemini": llm.enabled(), "notice": NET["notice"],
+            "stations": [{"id": k, **{f: v[f] for f in ("name", "area", "kind")}} for k, v in STOPS.items()]}
 
 
 @app.post("/api/say")
 async def say(body: Say):
     s = session(body.session)
     async with locks.setdefault(body.session, asyncio.Lock()):
-        out = await dialogue.handle(body.text, s)
+        if body.origin_id or body.destination_id:
+            out = await dialogue.pick(s, body.origin_id, body.destination_id)
+        else:
+            out = await dialogue.handle(body.text, s)
         return {**out, "state": state(s)}
 
 

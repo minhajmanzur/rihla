@@ -1,5 +1,6 @@
 import asyncio
 import os
+import re
 import time
 
 os.environ["RIHLA_OFFLINE"] = "1"
@@ -9,8 +10,8 @@ from fastapi.testclient import TestClient
 
 from app import llm, places, vision
 from app.dialogue import Session, handle, parse_rules
-from app.main import app
-from app.planner import Journey, Leg, plan, rank, search, stop_point
+from app.main import STATIC, app
+from app.planner import LINES, STOPS, Journey, Leg, plan, rank, search, stop_point
 
 ASK = "Find me the cheapest way to reach Dubai Mall from Sharjah"
 SIGN = "E303 Union"
@@ -44,13 +45,116 @@ def test_cheapest_and_fastest_differ_and_are_consistent():
             assert a.end == b.start
 
 
-def test_every_pair_of_stops_is_fast_and_reachable():
-    from app.planner import STOPS
+@pytest.mark.parametrize("hub", ["jubail", "muwaileh", "abudhabi"])
+def test_every_stop_is_reachable_both_ways_and_fast(hub):
     t = time.time()
     for d in STOPS:
-        if d != "jubail":
-            assert search(stop_point("jubail"), stop_point(d)), d
-    assert time.time() - t < 30
+        if d != hub:
+            assert search(stop_point(hub), stop_point(d)), f"{hub} to {d}"
+            assert search(stop_point(d), stop_point(hub)), f"{d} to {hub}"
+    assert time.time() - t < 60
+
+
+# --- the wider network ---
+def ids_in_map(block):
+    js = (STATIC / "map.js").read_text(encoding="utf-8")
+    body = js.split(f"const {block} = {{")[1].split("\n};")[0]
+    return set(re.findall(r'(?:^|[\s,{])"?([\w-]+)"?: \[', body)), body
+
+
+def test_every_station_can_be_picked_on_the_map_or_in_the_list():
+    drawn, _ = ids_in_map("STOPS")
+    walk_only = {"jafiliyabus", "karamabus", "oudmethabus", "satwabus"}      # in the list, beside a metro station on the map
+    assert drawn == set(STOPS) - walk_only
+    listed = {s["id"] for s in TestClient(app).get("/api/config").json()["stations"]}
+    assert listed == set(STOPS)
+
+
+def test_every_line_is_drawn_through_its_stops():
+    drawn, body = ids_in_map("LINES")
+    assert drawn == set(LINES)
+    red = re.search(r'const RED = "(.+?)"', (STATIC / "map.js").read_text(encoding="utf-8"))[1].split()
+    for lid, l in LINES.items():
+        row = re.search(rf'(?:^|[\s,])"?{lid}"?: \[(.+?)\](?:,\s|,?$)(?=\s*(?:"?[\w-]+"?: \[|$|\n))', body, re.M)[1]
+        names = [x for x in re.findall(r'"([\w-]+)"', row) if x in STOPS] + (red if "...RED" in row else [])
+        assert names in (l["stops"], l["stops"][::-1]), lid
+
+
+def test_station_names_are_unique():
+    seen = {}
+    for sid, s in STOPS.items():
+        for n in {s["name"].lower(), *map(str.lower, s["aliases"])}:
+            assert seen.setdefault(n, sid) == sid, n
+
+
+@pytest.mark.parametrize("words,stop", [
+    ("Ajman", "ajman"), ("RAK", "rak"), ("Ras Al Khaimah", "rak"), ("Abu Dhabi", "abudhabi"), ("Al Ain", "alain"), ("Fujairah", "fujairah"),
+    ("Abu Dhabi train station", "adrail"), ("Dubai Etihad Rail station", "dxbrail"), ("the Fujairah railway station", "fujrail"), ("Liwa", "liwarail"),
+    ("Al Barsha", "insurancemarket"), ("Onpassive", "garmin"), ("Jebel Ali", "nationalpaints"), ("Al Fahidi", "sharafdg"), ("UAE Exchange", "lifepharmacy"),
+])
+def test_places_people_say(words, stop):
+    assert places.match_stop(words).stop_id == stop
+
+
+@pytest.mark.parametrize("a,b,line,fare", [
+    ("union", "ajman", "E400", 15), ("ibnbattuta", "abudhabi", "E101", 25), ("ghubaiba", "alain", "E201", 30), ("etisalat", "fujairah", "E700", 30),
+    ("rak", "union", "RAKTA Dubai", 27), ("union", "rak", "RAKTA Dubai", 30), ("rak", "abudhabi", "RAKTA Abu Dhabi", 50), ("abudhabi", "rak", "RAKTA Abu Dhabi", 35),
+    ("adrail", "dxbrail", "Etihad Rail", 39), ("fujrail", "adrail", "Etihad Rail", 55), ("dhaidrail", "fujrail", "Etihad Rail", 19),
+])
+def test_direct_intercity_rides_and_fares(a, b, line, fare):
+    j = rank(search(stop_point(a), stop_point(b)), "fewest changes")[0]
+    assert [r.line_name for r in j.rides] == [line] and j.fare == fare
+
+
+def test_one_way_routes_are_not_used_backwards():
+    for a, b, no in (("rak", "jubail", "115"), ("fujairah", "jubail", "116"), ("jubail", "rak", "RAKTA Sharjah")):
+        assert all(no not in {r.line_name for r in j.rides} for j in search(stop_point(a), stop_point(b)))
+
+
+def test_red_line_branches_connect():
+    j = rank(search(stop_point("expo"), stop_point("ibnbattuta")), "fastest")[0]
+    assert [r.end_id for r in j.rides] == ["nationalpaints", "ibnbattuta"]
+
+
+def test_metro_connects_to_etihad_rail_on_foot():
+    j = rank(search(stop_point("union"), stop_point("adrail")), "fewest changes")[0]
+    assert j.rides[-1].line_name == "Etihad Rail" and any(l.kind == "walk" and l.end_id == "dxbrail" for l in j.legs)
+
+
+def test_rare_services_and_booking_are_said_out_loud():
+    r = talk(Session(), "from Dubai train station to Abu Dhabi train station")
+    assert "Before you go:" in r and "Book ahead" in r and "lowest Comfort fare" in r
+    assert "about 3 times a day" in talk(Session(), "from RAK to Abu Dhabi")
+    assert "Before you go" not in talk(Session(), ASK)
+
+
+def test_stations_that_are_not_open_are_never_a_destination():
+    for q in ("from Union to Mirfa", "from Union to University City train station"):
+        s = Session()
+        assert "was not open when I last checked" in talk(s, q) and not s.journey
+
+
+def test_etihad_rail_sign_never_confirms_a_train():
+    s = Session()
+    talk(s, "from Dubai train station to Abu Dhabi train station")
+    r = vision.look(s, "read the sign", [], [sign("Etihad Rail")])
+    assert "matches your" not in r and "train number" in r
+
+
+def test_numbered_bus_sign_matches():
+    s = Session()
+    talk(s, "from Sharjah to Ajman")
+    assert vision.look(s, "Is this my bus?", [], [sign("112 Ajman")]).startswith("That matches your 112.")
+
+
+def test_picking_stations_by_id():
+    c, sid = TestClient(app), "picker-session-0001"
+    r = c.post("/api/say", json={"session": sid, "destination_id": "garmin"}).json()
+    assert r["state"]["destination"] == "Garmin" and "starting from" in r["reply"]
+    r = c.post("/api/say", json={"session": sid, "origin_id": "etisalat"}).json()
+    assert r["state"]["origin"] == "e& (Etisalat)" and r["state"]["journey"]
+    assert c.post("/api/say", json={"session": sid, "origin_id": "nowhere"}).status_code == 422
+    assert c.post("/api/say", json={"session": sid}).status_code == 422
 
 
 def test_transfer_window():
