@@ -200,9 +200,9 @@ export class TransitMap {
     this.svg.classList.toggle("tiny", k < 0.5);
     this.svg.classList.toggle("zoomed", k > this.least * 1.05);
     this.svg.style.setProperty("--k", k);
-    for (const g of this.plates.children) {          // plates stay the same size on screen
+    for (const g of this.plates.children) {          // plates keep their size on screen, but shrink before they would touch
       const id = g.dataset.emirate, [x, y, right] = EMIRATES[id].plate;
-      g.setAttribute("transform", `translate(${x} ${y}) scale(${1 / k}) translate(${right ? -plateWidth(id) : 0} ${-PLATE_H / 2})`);
+      g.setAttribute("transform", `translate(${x} ${y}) scale(${Math.min(1 / k, 2.05)}) translate(${right ? -plateWidth(id) : 0} ${-PLATE_H / 2})`);
     }
     const px = Math.min(1.25, Math.max(1, 1 / k * 0.8));
     for (const g of Object.values(this.nodes)) {
