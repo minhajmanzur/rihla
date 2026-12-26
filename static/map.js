@@ -1,5 +1,5 @@
-import { glyph } from "./logos.js?v=5";
-import { EMIRATES, PLATE_H, plate, plateWidth } from "./emirates.js?v=5";
+import { glyph } from "./logos.js?v=6";
+import { EMIRATES, PLATE_H, plate, plateWidth } from "./emirates.js?v=6";
 // A schematic poster map. Positions are drawn for clarity, not to scale.
 const NS = "http://www.w3.org/2000/svg";
 const S = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
@@ -48,6 +48,7 @@ const LINES = {
   GREEN: ["green", "etisalat", "qusais", "freezone", "nahda", [945, 75], "stadium", "qiyadah", "abuhail", "abubaker", "salahdin", "union", "baniyas", "goldsouq", "alras", "ghubaiba", "sharafdg", "burjuman", "oudmetha", "healthcare", "jadaf", "creek"],
   "ER-LIW": ["rail", "liwarail", "mzayedrail", "adrail"], "ER-DXB": ["rail", "adrail", [90, 930], "dxbrail"], "ER-FUJ": ["rail", "adrail", [830, 930], [1230, 530], "dhaidrail", "fujrail"],
 };
+const STILL = matchMedia("(prefers-reduced-motion: reduce)");
 const WORLD = [-330, -355, 1410, 1000], MAX_ZOOM = 3;
 const at = (p) => (typeof p === "string" ? STOPS[p].slice(0, 2) : p);
 function route(points) {                      // a line with softened corners
@@ -104,7 +105,15 @@ export class TransitMap {
     }
     this.world.append(scene, this.areas, this.plates, this.lines, this.trip, this.stops, this.pins); svg.append(this.world);
     this.keys(); this.gestures();
-    new ResizeObserver(() => { this.view = null; this.frame(); }).observe(svg);
+    let size = [0, 0];
+    new ResizeObserver(([e]) => {
+      const { width: w, height: h } = e.contentRect, same = w === size[0] && Math.abs(h - size[1]) < 120;
+      this.box = null;
+      if (same && this.view) return;             // a phone's address bar sliding away must not undo a zoom
+      size = [w, h]; this.view = null; this.sized = 0; this.frame(false); this.settle();
+    }).observe(svg);
+    this.seen = true;
+    new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; }).observe(svg);
   }
   // One Tab stop for the whole map. The arrow keys then move to the nearest station in that direction.
   keys() {
@@ -127,26 +136,29 @@ export class TransitMap {
   }
   toScreen([x, y]) { return [this.now.x + this.now.k * x, this.now.y + this.now.k * y]; }
   free() {                                     // the part of the map no panel covers, in pixels
-    const { width: W, height: H } = this.svg.getBoundingClientRect(), c = getComputedStyle(this.svg), v = (n) => parseFloat(c.getPropertyValue(n)) || 0;
-    return { W, H, L: v("--l"), R: W - v(this.route ? "--r" : "--r0"), T: v("--t"), B: H - v("--b") };
+    if (!this.box) {                           // measured once per size, not on every finger movement
+      const { width: W, height: H } = this.svg.getBoundingClientRect(), c = getComputedStyle(this.svg), v = (n) => parseFloat(c.getPropertyValue(n)) || 0;
+      this.box = { W, H, l: v("--l"), r: v("--r"), r0: v("--r0"), t: v("--t"), b: v("--b") };
+    }
+    const { W, H, l, r, r0, t, b } = this.box;
+    return { W, H, L: l, R: W - (this.route ? r : r0), T: t, B: H - b };
   }
   // Scales around a point on screen, then shifts. Keeps some of the network in sight.
   zoom(by, px, py, dx = 0, dy = 0, smooth = true) {
-    const o = this.now, k = Math.min(MAX_ZOOM, Math.max(Math.min(this.least, o.k), o.k * by)), b = this.free();
+    const o = smooth ? this.goal : this.now, k = Math.min(MAX_ZOOM, Math.max(Math.min(this.least, o.k), o.k * by)), b = this.free();
     const keep = (t, lo, hi, a, z) => Math.min(z - 60 - k * lo, Math.max(a + 60 - k * hi, t));
     this.view = { k, x: keep(px - (px - o.x) * k / o.k + dx, WORLD[0], WORLD[2], b.L, b.R), y: keep(py - (py - o.y) * k / o.k + dy, WORLD[1], WORLD[3], b.T, b.B) };
-    this.svg.classList.toggle("free", !smooth);
-    this.frame();
+    this.frame(smooth);
   }
   // Fills the free space with one emirate.
   visit(id) {
     const [x0, y0, x1, y1] = EMIRATES[id].box, { L, R, T, B } = this.free(), mx = Math.min(90, (R - L) * 0.16), my = 34;
     const k = Math.min(MAX_ZOOM * 0.8, (R - L - 2 * mx) / (x1 - x0), (B - T - 2 * my) / (y1 - y0));
     this.view = { k, x: (L + R) / 2 - k * (x0 + x1) / 2, y: (T + B) / 2 - k * (y0 + y1) / 2 };
-    this.svg.classList.remove("free"); this.frame(); this.onVisit?.(id);
+    this.frame(); this.onVisit?.(id);
   }
   step(by) { const b = this.free(); this.zoom(by, (b.L + b.R) / 2, (b.T + b.B) / 2); }
-  whole() { this.view = null; this.svg.classList.remove("free"); const r = this.route; this.route = null; this.frame(); this.route = r; if (r) this.view = { ...this.now }; }
+  whole() { this.view = null; const r = this.route; this.route = null; this.frame(); this.route = r; if (r) this.view = { ...this.goal }; }
   // The stations nearest a point on screen, closest first, as [distance in pixels, id].
   nearest(px, py) {
     return Object.keys(this.nodes).map((id) => { const [x, y] = this.toScreen(at(id)); return [Math.hypot(x - px, y - py), id]; }).sort((a, b) => a[0] - b[0]);
@@ -159,26 +171,64 @@ export class TransitMap {
     this.onPick(a[1]);
   }
   gestures() {
-    const svg = this.svg, fingers = new Map(); let moved = 0, pinch = 0;
-    const spot = (e) => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    svg.addEventListener("pointerdown", (e) => { if (!fingers.size) moved = 0; fingers.set(e.pointerId, spot(e)); pinch = 0; });
+    const svg = this.svg; let moved = 0, held = null, drag = [0, 0], speed = [0, 0], when = 0, two = null, next = null, due = 0;
+    const spot = (e) => { const b = svg.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    // Fingers report more often than the screen refreshes, so movements are gathered and drawn once per frame.
+    const draw = () => {
+      due = 0;
+      if (next && two) {
+        this.zoom(next.gap / two.gap, two.x, two.y, next.x - two.x, next.y - two.y, false); two = next; next = null;
+      } else if (drag[0] || drag[1]) { this.zoom(1, 0, 0, ...drag, false); drag = [0, 0]; }
+    };
+    const soon = () => { due ||= requestAnimationFrame(draw); };
+    const flush = () => { if (due) { cancelAnimationFrame(due); draw(); } };
+    svg.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary) return;
+      moved = 0; speed = [0, 0]; held = { id: e.pointerId, at: spot(e) }; when = e.timeStamp;
+      if (this.glide) { cancelAnimationFrame(this.glide); this.glide = 0; this.settle(); moved = 8; }      // a touch stops the map
+    });
     svg.addEventListener("pointermove", (e) => {
-      const p = spot(e), old = fingers.get(e.pointerId);
-      if (!old) {
-        const [d, id] = this.nearest(...p)[0], over = d <= 30 ? this.nodes[id] : null;
+      const q = spot(e);
+      if (!held) {
+        if (e.pointerType === "touch") return;
+        const [d, id] = this.nearest(...q)[0], over = d <= 30 ? this.nodes[id] : null;
         if (over !== this.over) { this.over?.classList.remove("near"); over?.classList.add("near"); this.over = over; svg.style.cursor = over ? "pointer" : ""; }
         return;
       }
-      moved += Math.hypot(p[0] - old[0], p[1] - old[1]);
-      fingers.set(e.pointerId, p);
-      if (moved < 8) return;
+      if (e.pointerId !== held.id) return;
+      const dx = q[0] - held.at[0], dy = q[1] - held.at[1], ms = Math.max(1, e.timeStamp - when);
+      held.at = q; when = e.timeStamp; moved += Math.hypot(dx, dy);
+      if (two || moved < 8) return;
       if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId);
-      if (fingers.size === 1) return this.zoom(1, 0, 0, p[0] - old[0], p[1] - old[1], false);
-      const [f, g] = [...fingers.values()], gap = Math.hypot(f[0] - g[0], f[1] - g[1]);
-      if (pinch) this.zoom(gap / pinch, (f[0] + g[0]) / 2, (f[1] + g[1]) / 2, 0, 0, false);
-      pinch = gap;
+      drag[0] += dx; drag[1] += dy; speed = [speed[0] * 0.6 + dx / ms * 0.4, speed[1] * 0.6 + dy / ms * 0.4];
+      soon();
     });
-    for (const n of ["pointerup", "pointercancel"]) svg.addEventListener(n, (e) => { fingers.delete(e.pointerId); pinch = 0; });
+    for (const n of ["pointerup", "pointercancel"]) svg.addEventListener(n, (e) => {
+      if (e.pointerId !== held?.id) return;
+      held = null; flush();
+      const fast = Math.hypot(...speed) > 0.25 && e.timeStamp - when < 60;
+      if (n === "pointerup" && e.pointerType === "touch" && fast && !two && !STILL.matches) this.coast(speed); else if (moved >= 8) this.settle();
+    });
+    // Pinching uses touch events: only they can stop the browser from taking the fingers for page scrolling.
+    const pair = (e) => {
+      const b = svg.getBoundingClientRect(), [f, g] = e.touches;
+      return { x: (f.clientX + g.clientX) / 2 - b.left, y: (f.clientY + g.clientY) / 2 - b.top, gap: Math.max(12, Math.hypot(f.clientX - g.clientX, f.clientY - g.clientY)) };
+    };
+    svg.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      flush(); moved = 8; speed = [0, 0]; two = pair(e); next = null;
+    }, { passive: false });
+    svg.addEventListener("touchmove", (e) => {
+      if (!two || e.touches.length < 2) return;
+      if (e.cancelable) e.preventDefault();
+      next = pair(e); soon();
+    }, { passive: false });
+    for (const n of ["touchend", "touchcancel"]) svg.addEventListener(n, (e) => {
+      if (!two || e.touches.length > 1) return;
+      flush(); two = next = null; drag = [0, 0]; speed = [0, 0]; this.settle();
+    });
+    svg.addEventListener("gesturestart", (e) => e.preventDefault());            // Safari's own page zoom
     svg.addEventListener("click", (e) => {
       if (moved >= 8 || !e.detail) return;
       const sign = e.target.closest?.("[data-emirate]");
@@ -187,16 +237,51 @@ export class TransitMap {
     svg.addEventListener("wheel", (e) => { e.preventDefault(); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 240), ...spot(e), 0, 0, false); }, { passive: false });
   }
   // Fits the interesting part into the space that no panel covers.
-  frame() {
+  frame(smooth = true) {
     const { W, L, R, T, B } = this.free(); if (!W) return;
     const [x0, y0, x1, y1] = this.route || WORLD;
     const [mx, my] = this.route ? [x1 - x0 > 900 ? 64 : Math.min(120, Math.max(84, W * 0.28)), 38] : [0, 0];      // room for labels, in pixels
     let k = Math.min((R - L - 2 * mx) / (x1 - x0), (B - T - 2 * my) / (y1 - y0), 1.8), x = (L + R) / 2 - k * (x0 + x1) / 2, y = (T + B) / 2 - k * (y0 + y1) / 2;
     this.least = Math.min((R - L) / (WORLD[2] - WORLD[0]), (B - T) / (WORLD[3] - WORLD[1]));
-    if (this.view) ({ k, x, y } = this.view); else this.svg.classList.remove("free");
-    if (!this.ready) { this.ready = true; this.world.style.transition = "none"; setTimeout(() => (this.world.style.transition = ""), 100); }
-    this.now = { k, x, y };
-    this.world.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+    if (this.view) ({ k, x, y } = this.view);
+    this.goal = { k, x, y };
+    cancelAnimationFrame(this.tween); cancelAnimationFrame(this.glide); this.tween = this.glide = 0;
+    if (!this.now || !smooth || STILL.matches) return this.draw(this.goal, smooth || !this.now);
+    // Glide there. The zoom changes by equal ratios, so it feels even all the way.
+    const from = this.now, to = this.goal, ms = W < 900 ? 420 : 750, t0 = performance.now(), focus = (a, b, t) => a + (b - a) * t;
+    const far = Math.abs(to.k / from.k - 1) > 0.01, px = far ? (to.x - from.x * to.k / from.k) / (1 - to.k / from.k) : 0, py = far ? (to.y - from.y * to.k / from.k) / (1 - to.k / from.k) : 0;
+    const go = (now) => {
+      const t = Math.min(1, Math.max(0, (now - t0) / ms)), e = 1 - (1 - t) ** 3;
+      if (t >= 1) { this.tween = 0; return this.draw(to, true); }
+      const k = from.k * (to.k / from.k) ** e;
+      this.draw(far ? { k, x: px - (px - from.x) * k / from.k, y: py - (py - from.y) * k / from.k } : { k: focus(from.k, to.k, e), x: focus(from.x, to.x, e), y: focus(from.y, to.y, e) });
+      this.tween = requestAnimationFrame(go);
+    };
+    this.tween = requestAnimationFrame(go);
+  }
+  // Moving the map is cheap and happens every frame. Resizing the labels is not, so it follows a few times a second.
+  draw(v, done = false) {
+    this.now = v;
+    this.world.setAttribute("transform", `translate(${v.x} ${v.y}) scale(${v.k})`);
+    const t = performance.now();
+    if (done || (v.k !== this.sized && t - (this.sizedAt || 0) > 110)) { this.sizedAt = t; this.labels(v.k); }
+    if (!done && v.k !== this.sized) { clearTimeout(this.later); this.later = setTimeout(() => this.settle(), 140); }
+  }
+  settle() { if (this.now && this.sized !== this.now.k) this.labels(this.now.k); }
+  // Lets the map run on a little after a quick swipe.
+  coast([vx, vy]) {
+    let last = performance.now();
+    const go = (now) => {
+      const ms = Math.min(40, now - last), slow = 0.996 ** ms; last = now; vx *= slow; vy *= slow;
+      if (Math.hypot(vx, vy) < 0.03) { this.glide = 0; return this.settle(); }
+      this.zoom(1, 0, 0, vx * ms, vy * ms, false);
+      this.glide = requestAnimationFrame(go);
+    };
+    this.glide = requestAnimationFrame(go);
+  }
+  labels(k) {
+    if (k === this.sized) return;
+    this.sized = k;
     this.svg.classList.toggle("tiny", k < 0.5);
     this.svg.classList.toggle("zoomed", k > this.least * 1.05);
     this.svg.style.setProperty("--k", k);
@@ -205,6 +290,8 @@ export class TransitMap {
       g.setAttribute("transform", `translate(${x} ${y}) scale(${Math.min(1 / k, 2.05)}) translate(${right ? -plateWidth(id) : 0} ${-PLATE_H / 2})`);
     }
     const px = Math.min(1.25, Math.max(1, 1 / k * 0.8));
+    if (px === this.gap) return;
+    this.gap = px;
     for (const g of Object.values(this.nodes)) {
       const t = g.lastChild, off = 11 * px;
       t.setAttribute("x", g.dataset.dx * off); t.setAttribute("y", g.dataset.dy * (g.dataset.dy > 0 ? 24 * px : 13) + (+g.dataset.dy ? 0 : 5));
@@ -266,11 +353,13 @@ export class TransitMap {
     const kind = ["metro", "rail"].find((k) => p.dataset.mode === k) || "bus", face = glyph(kind);
     face.setAttribute("transform", "translate(-8.4 -8.4) scale(.7)");
     this.train.replaceChildren(S("g", { class: `logo ${kind}${p.classList.contains("green") ? " green" : ""}` }, S("circle", { r: 13 }), face));
-    const len = p.getTotalLength(), still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
+    const len = p.getTotalLength(), still = STILL.matches, t0 = performance.now();
+    const N = 160, path = Array.from({ length: still ? 1 : N + 1 }, (_, i) => { const q = p.getPointAtLength(len * i / N); return [q.x, q.y]; });
     const go = (t) => {
-      const q = p.getPointAtLength(still ? 0 : len * Math.min(1, ((t - t0) % 5200) / 4400));
-      this.train.setAttribute("transform", `translate(${q.x} ${q.y})`);
       if (!still) this.raf = requestAnimationFrame(go);
+      if (t !== t0 && (!this.seen || this.tween)) return;
+      const f = still ? 0 : N * Math.min(1, Math.max(0, ((t - t0) % 5200) / 4400)), i = Math.floor(f), a = path[i], b = path[Math.min(i + 1, path.length - 1)];
+      this.train.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * (f - i)} ${a[1] + (b[1] - a[1]) * (f - i)})`);
     };
     go(t0);
   }

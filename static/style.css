@@ -21,7 +21,6 @@ button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;s
 /* map */
 #map{position:fixed;inset:0;width:100%;height:100%;--l:440px;--r0:24px;--r:390px;--t:30px;--b:30px;--k:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #map.zoomed{touch-action:none}
-#world{transform-origin:0 0;transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
 .shoal{fill:var(--shoal)}.land{fill:var(--land)}.dune1{fill:var(--d1)}.dune2{fill:var(--d2)}.dune3{fill:var(--d3)}
 .creek{fill:none;stroke:var(--sea);stroke-width:26;stroke-linecap:round}.water{fill:var(--sea)}
 .palm path{fill:none;stroke:var(--land);stroke-width:6.5;stroke-linecap:round}.isles{fill:var(--land)}
@@ -37,7 +36,6 @@ button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;s
 .trip .walk{stroke:var(--ink);stroke-width:5;stroke-dasharray:1 11}
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 .train .logo{transform:scale(calc(1 / min(var(--k),1.1)))}.train circle{fill:var(--bus);stroke:#fff;stroke-width:3}.train .metro circle{fill:var(--red)}.train .green circle{fill:var(--green)}.train .rail circle{fill:var(--rail)}.trip .train path{fill:#fff;stroke:none}
-#map.free #world{transition:none}
 .dot{fill:#fff;stroke:var(--ink);stroke-width:2.5}
 .stop text,.pin text{font-size:calc(13.5px / min(var(--k),1.35));font-weight:600;fill:var(--ink)}
 .stop.pick.near .dot{fill:var(--ink)}.stop.pick.near text{text-decoration:underline}
@@ -161,7 +159,7 @@ details p{font-size:17px;margin-top:4px}
 @media (min-width:901px) and (max-width:1240px){.zoom{left:368px;bottom:14px}.talk{width:350px;padding-left:22px}#map{--l:356px;--r:322px}#trip{width:312px;right:14px;bottom:14px;padding:18px}#hello h2{font-size:46px}}
 @media (max-width:900px){
   body{overflow:auto;height:auto;display:flex;flex-direction:column;min-height:100%}
-  #map{position:relative;order:1;height:50dvh;min-height:300px;flex:none;--l:10px;--r0:10px;--r:10px;--t:58px;--b:70px;overflow:hidden}
+  #map{position:relative;order:1;height:50vh;height:50svh;min-height:300px;flex:none;--l:10px;--r0:10px;--r:10px;--t:58px;--b:70px;overflow:hidden}
   .talk{position:static;width:auto;order:2;padding:18px 18px 10px;background:none;display:contents;overflow:visible;z-index:auto}
   header{position:absolute;top:8px;left:0;width:100%;padding:0 16px;z-index:3;height:48px}
   h1{font-size:29px;line-height:1;display:flex;align-items:center;gap:4px}
@@ -171,7 +169,7 @@ details p{font-size:17px;margin-top:4px}
   #hello .credit{margin-top:10px;max-width:none}
   #log{max-height:44dvh;padding:0 4px 0 0}
   #eye{order:4;margin:8px 18px 4px}
-  .zoom{position:absolute;left:auto;right:12px;bottom:auto;top:calc(max(50dvh,300px) - 58px);z-index:3}
+  .zoom{position:absolute;left:auto;right:12px;bottom:auto;top:calc(max(50vh,300px) - 58px);top:calc(max(50svh,300px) - 58px);z-index:3}
   #stations{order:4;margin:4px 18px 0;padding:0}
   #tries{order:5;padding:10px 18px 14px}
   #status{order:6}
@@ -212,4 +210,4 @@ svg.logo.metro{background:var(--red);border-radius:50%}svg.logo.green{background
 .plate text{fill:#111}.plate .raised{filter:drop-shadow(.7px .9px 0 #fff) drop-shadow(.4px .5px .3px rgb(0 0 0/.45))}.plate .ar{font:700 13px/1 "Segoe UI","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif}.plate .en{font:400 14.5px/1 "Saira Stencil One","Arial Black",sans-serif}
 .plates g{cursor:pointer}.plates g:focus-visible{outline:none}.plates g:focus-visible .face,.plates g:hover .face{stroke-width:4}.on .plates{display:none}
 #emirates{display:none}
-@media (max-width:900px){.plates{display:none}#emirates{order:1;display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;flex:none;scrollbar-width:thin}#emirates{width:100%;max-width:100vw}#emirates button{flex:none;min-height:48px;padding:5px 0;background:none}#emirates svg{width:auto;height:38px;stroke:none}}
+@media (max-width:900px){.plates{display:none}#emirates{order:1;display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;flex:none;scrollbar-width:thin}#emirates{width:100%;max-width:100vw}#emirates button{flex:none;min-height:48px;padding:5px 0;background:none}#emirates svg{width:auto;height:38px;stroke:none;filter:none}#emirates{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}#map{contain:strict}}
