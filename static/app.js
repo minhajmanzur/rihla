@@ -1,4 +1,5 @@
-import { TransitMap } from "./map.js?v=2";
+import { TransitMap } from "./map.js?v=3";
+import { logo } from "./logos.js?v=3";
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -148,6 +149,10 @@ const dh = (x) => (x ? `AED ${Number.isInteger(x) ? x : x.toFixed(2)}` : "Free")
 const time = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim() : `${m} min`);
 const changes = (n) => (n ? `${n} change${n === 1 ? "" : "s"}` : "no changes");
 const colour = (l) => (l.line_name === "Red Line" ? "var(--red)" : l.line_name === "Green Line" ? "var(--green)" : l.mode === "rail" ? "var(--rail)" : l.kind === "ride" ? "var(--bus)" : "var(--ink)");
+// A line's logo, tinted red or green for the two metro lines, with its name beside it.
+const badge = (kind, name = "") => { const n = logo(kind); if (name === "Green Line") n.classList.add("green"); return n; };
+const named = (o) => o.lines.map((name, i) => el("span", { className: "ride" }, badge(o.kinds[i], name), name + (i < o.lines.length - 1 ? "," : "")));
+$("kinds").append(...[["bus", "Bus"], ["metro", "Metro"], ["rail", "Etihad Rail"]].map(([k, name]) => el("li", {}, badge(k), name)));
 const credit = () => el("p", { className: "credit" }, "Place data © ", el("a", { href: "https://www.openstreetmap.org/copyright", target: "_blank", rel: "noopener", textContent: "OpenStreetMap contributors" }), " (ODbL).");
 
 function render(s) {
@@ -166,11 +171,11 @@ function render(s) {
     const both = el("div", { className: "pick modes", role: "group" });
     both.setAttribute("aria-label", "Metro or bus");
     for (const o of s.modes) {
-      const bus = o.preference === "by bus", name = bus ? "Bus" : o.lines?.includes("Etihad Rail") ? "Metro and train" : "Metro", current = o.found && o.preference === s.preference;
+      const bus = o.preference === "by bus", name = bus ? "Bus" : !o.kinds?.includes("rail") ? "Metro" : o.kinds.includes("metro") ? "Metro and train" : "Train", current = o.found && o.preference === s.preference;
       const b = el("button", { type: "button", disabled: !o.found },
-        el("span", { className: "opt-name" }, el("span", { textContent: name + (o.found && o.only ? " only" : "") }), current ? el("span", { className: "opt-now", textContent: "Current" }) : ""),
+        el("span", { className: "opt-name" }, el("span", { className: "ride" }, ...(bus ? ["bus"] : ["metro", "rail"].filter((k) => (o.kinds || ["metro"]).includes(k))).map((k) => badge(k)), name + (o.found && o.only ? " only" : "")), current ? el("span", { className: "opt-now", textContent: "Current" }) : ""),
         el("span", { className: "opt-metric", textContent: o.found ? `${time(o.minutes)} · ${dh(o.fare)} · ${changes(o.changes)}` : `No ${bus ? "bus" : "metro"} journey found` }),
-        el("span", { className: "opt-lines", textContent: o.found ? o.lines.join(", ") + (o.only ? "" : bus ? ". Needs a metro ride" : ". Needs a bus ride") : "" }));
+        el("span", { className: "opt-lines" }, ...(o.found ? named(o) : []), o.found && !o.only ? el("span", { className: "needs", textContent: bus ? "Needs a metro ride" : "Needs a bus ride" }) : ""));
       b.dataset.ask = `Show me the ${bus ? "bus" : "metro"} journey`;
       b.setAttribute("aria-pressed", String(current));
       both.append(b);
@@ -183,7 +188,7 @@ function render(s) {
       const b = el("button", { type: "button" },
         el("span", { className: "opt-name" }, el("span", { textContent: words[o.preference][0] }), current ? el("span", { className: "opt-now", textContent: "Current" }) : ""),
         el("span", { className: "opt-metric", textContent: `${time(o.minutes)} · ${dh(o.fare)} · ${changes(o.changes)}` }),
-        el("span", { className: "opt-lines", textContent: o.lines.length ? o.lines.join(", ") : "Walking" }));
+        el("span", { className: "opt-lines" }, ...(o.lines.length ? named(o) : ["Walking"])));
       b.dataset.ask = `Show me the ${words[o.preference][1]}`;
       b.setAttribute("aria-pressed", String(current));
       pick.append(b);
@@ -195,7 +200,7 @@ function render(s) {
         : l.kind === "walk" ? `${l.metres} m, about ${l.minutes} min` : `${l.minutes} min allowed. Check it is open before you go`;
       const head = el("div");
       if (i === s.step) head.append(el("span", { className: "tag", textContent: "Now" }));
-      if (l.kind === "ride") head.append(el("span", { className: "line", textContent: l.line_name }));
+      if (l.kind === "ride") head.append(el("span", { className: "line" }, logo(l.mode, "mark"), l.line_name));
       head.append(el("b", { textContent: main }), el("small", { textContent: sub }));
       if (l.note) head.append(el("small", { className: "heed", textContent: l.note }));
       const li = el("li", { className: `${l.kind} ${i < s.step ? "done" : i === s.step ? "now" : ""}` }, head);

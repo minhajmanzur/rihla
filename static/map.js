@@ -1,3 +1,4 @@
+import { glyph } from "./logos.js?v=3";
 // A schematic poster map. Positions are drawn for clarity, not to scale.
 const NS = "http://www.w3.org/2000/svg";
 const S = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
@@ -202,6 +203,7 @@ export class TransitMap {
         const [kind, ...all] = LINES[l.line]; let a = all.indexOf(l.start_id), b = all.indexOf(l.end_id), part = all.slice(Math.min(a, b), Math.max(a, b) + 1);
         if (a > b) part.reverse();
         const d = route(part), case_ = S("path", { d, class: "case" }), p = S("path", { d, class: kind === "city" ? "bus" : kind });
+        p.dataset.mode = l.mode;
         this.trip.append(case_, p);
         const len = p.getTotalLength(), dur = Math.min(1.4, 0.35 + len / 500);
         for (const n of [case_, p]) { n.style.cssText = `--len:${len};animation:draw ${dur}s ${wait}s cubic-bezier(.5,0,.3,1) backwards`; }
@@ -217,7 +219,7 @@ export class TransitMap {
       if (this.nodes[ends[0].start_id]) this.nodes[ends[0].start_id].classList.add("end");
       if (this.nodes[ends.at(-1).end_id]) this.nodes[ends.at(-1).end_id].classList.add("end");
     }
-    this.train = S("circle", { class: "train", r: 8 }); this.trip.append(this.train);
+    this.train = S("g", { class: "train" }); this.trip.append(this.train);
     if (pts.length) {
       const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
       this.route = [Math.min(...xs), Math.min(...ys), Math.max(...xs) + 1, Math.max(...ys) + 1];
@@ -236,10 +238,14 @@ export class TransitMap {
     const p = this.parts.slice(step).find(Boolean);
     if (this.train) this.train.style.display = p ? "" : "none";
     if (!p) return;
+    // The moving marker carries the logo of whatever you are riding.
+    const kind = ["metro", "rail"].find((k) => p.dataset.mode === k) || "bus", face = glyph(kind);
+    face.setAttribute("transform", "translate(-8.4 -8.4) scale(.7)");
+    this.train.replaceChildren(S("g", { class: `logo ${kind}${p.classList.contains("green") ? " green" : ""}` }, S("circle", { r: 13 }), face));
     const len = p.getTotalLength(), still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
     const go = (t) => {
       const q = p.getPointAtLength(still ? 0 : len * Math.min(1, ((t - t0) % 5200) / 4400));
-      this.train.setAttribute("cx", q.x); this.train.setAttribute("cy", q.y);
+      this.train.setAttribute("transform", `translate(${q.x} ${q.y})`);
       if (!still) this.raf = requestAnimationFrame(go);
     };
     go(t0);

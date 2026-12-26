@@ -241,6 +241,7 @@ def test_metro_and_bus_words(text, pref):
 def test_api_returns_both_modes():
     st = TestClient(app).post("/api/say", json={"session": "modes-session-0001", "origin_id": "union", "destination_id": "moe"}).json()["state"]
     assert [m["preference"] for m in st["modes"]] == ["by metro", "by bus"] and all(m["found"] and m["only"] and m["steps"] for m in st["modes"])
+    assert all(len(o["kinds"]) == len(o["lines"]) and set(o["kinds"]) <= {"bus", "metro", "rail"} for o in st["modes"] + st["options"])
 
 
 def test_city_bus_numbers_on_signs():
@@ -533,7 +534,7 @@ def test_photo_is_not_sent_to_cloud_without_explicit_consent(monkeypatch):
 
 def test_browsers_always_check_for_a_new_version():
     c = TestClient(app)
-    for path in ("/", "/static/app.js?v=2", "/static/map.js?v=2", "/static/style.css?v=2"):
+    for path in ("/", "/static/app.js?v=3", "/static/map.js?v=3", "/static/logos.js?v=3", "/static/style.css?v=3"):
         r = c.get(path)
         assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
         assert c.get(path, headers={"If-None-Match": r.headers["etag"]}).status_code in (200, 304)

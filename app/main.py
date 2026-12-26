@@ -77,7 +77,7 @@ def leg(l):
 
 def option(p, j) -> dict:
     return {"preference": p, "minutes": j.minutes, "fare": j.fare, "changes": j.changes, "walking": j.walking,
-            "lines": [r.line_name for r in j.rides], "steps": dialogue.sentence_steps(j.legs)}
+            "lines": [r.line_name for r in j.rides], "kinds": [r.mode for r in j.rides], "steps": dialogue.sentence_steps(j.legs)}
 
 
 def state(s: dialogue.Session) -> dict:
