@@ -1,5 +1,6 @@
-import { TransitMap } from "./map.js?v=3";
-import { logo } from "./logos.js?v=3";
+import { TransitMap } from "./map.js?v=5";
+import { logo } from "./logos.js?v=5";
+import { EMIRATES, plate } from "./emirates.js?v=5";
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -236,6 +237,15 @@ function plan(from, to) {
   return ask(words, { origin_id: from || "", destination_id: to || "" });
 }
 const map = new TransitMap($("map"), (id) => (!state?.origin && !state?.journey && state?.destination ? plan(id, "") : plan("", id)));
+for (const [id, e] of Object.entries(EMIRATES)) {
+  const b = el("button", { type: "button" }, plate(id)); b.setAttribute("aria-label", `Show ${e.name} on the map`);
+  b.onclick = () => map.visit(id);
+  $("emirates").append(b);
+}
+map.onVisit = (id) => {
+  const n = Object.values(stations).filter((s) => s.area === EMIRATES[id].name).length;
+  $("status").textContent = `${EMIRATES[id].name}: ${n ? `${n} station${n === 1 ? "" : "s"} on the map.` : "no stations in Rihla yet."}`;
+};
 $("zoom-in").onclick = () => map.step(1.6);
 $("zoom-out").onclick = () => map.step(1 / 1.6);
 $("zoom-all").onclick = () => map.whole();

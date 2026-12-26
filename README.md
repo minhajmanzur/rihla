@@ -53,6 +53,8 @@ To add Gemini, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`. Rihla the
 | Look | "What is in front of me?", "Read the sign", "Is this my bus?", "Find the bus", "Where is the entrance?" |
 | Remember | "Remember this as the north gate", "Where was the north gate?" |
 
+Each emirate has its own tinted area and a number-plate style badge with its real outline; press a badge to zoom to that emirate. The symbols and lettering are Rihla's own, not the emirates' official logos. Outlines come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). Umm Al Quwain is shown but has no stations yet.
+
 You can also press any station on the map, or open **Choose stations from a list** and pick From and To.
 
 Press Speak, or the space bar, to talk over Rihla. Escape stops it speaking.
@@ -113,7 +115,7 @@ speech or typing -> command (rules, then Gemini if needed) -> planner or vision 
 .\.venv\Scripts\python -m pytest -q
 ```
 
-The 134 automated tests cover the planner and the four preferences, metro and bus journeys side by side, every station being selectable and reachable, intercity fares, stations that are not open yet, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
+The 135 automated tests cover the planner and the four preferences, metro and bus journeys side by side, every station being selectable and reachable, intercity fares, stations that are not open yet, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
 
 ## Develop
 

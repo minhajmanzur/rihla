@@ -534,7 +534,13 @@ def test_photo_is_not_sent_to_cloud_without_explicit_consent(monkeypatch):
 
 def test_browsers_always_check_for_a_new_version():
     c = TestClient(app)
-    for path in ("/", "/static/app.js?v=3", "/static/map.js?v=3", "/static/logos.js?v=3", "/static/style.css?v=3"):
+    for path in ("/", "/static/app.js?v=5", "/static/map.js?v=5", "/static/logos.js?v=5", "/static/emirates.js?v=5", "/static/style.css?v=5"):
         r = c.get(path)
         assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
         assert c.get(path, headers={"If-None-Match": r.headers["etag"]}).status_code in (200, 304)
+
+
+def test_all_seven_emirates_have_a_plate():
+    names = set(re.findall(r'name: "([^"]+)"', (STATIC / "emirates.js").read_text(encoding="utf-8")))
+    assert names == {"Abu Dhabi", "Dubai", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"}
+    assert {s["area"] for s in STOPS.values()} <= names

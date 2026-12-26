@@ -1,4 +1,5 @@
-import { glyph } from "./logos.js?v=3";
+import { glyph } from "./logos.js?v=5";
+import { EMIRATES, PLATE_H, plate, plateWidth } from "./emirates.js?v=5";
 // A schematic poster map. Positions are drawn for clarity, not to scale.
 const NS = "http://www.w3.org/2000/svg";
 const S = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };
@@ -84,6 +85,14 @@ export class TransitMap {
     this.lines = S("g", { class: "lines", "aria-hidden": "true" }); this.trip = S("g", { class: "trip", "aria-hidden": "true" });
     this.stops = S("g", { class: "stops" }); this.pins = S("g", { "aria-hidden": "true" });
     for (const [id, [kind, ...pts]] of Object.entries(LINES)) if (kind !== "city") this.lines.append(S("path", { d: route(pts), class: kind }));
+    this.areas = S("g", { class: "areas", "aria-hidden": "true" }); this.plates = S("g", { class: "plates" });
+    for (const [id, e] of Object.entries(EMIRATES)) {
+      this.areas.append(S("path", { class: `area ${id}`, d: e.area }));
+      const g = S("g", { role: "button", tabindex: "0", "aria-label": `Show ${e.name} on the map` }, plate(id)); g.dataset.emirate = id;
+      g.addEventListener("keydown", (k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); this.visit(id); } });
+      g.addEventListener("click", (c) => { if (!c.detail) { c.stopPropagation(); this.visit(id); } });
+      this.plates.append(g);
+    }
     this.nodes = {};
     for (const [id, [x, y, name, side, major]] of Object.entries(STOPS)) {
       const dx = { l: -1, r: 1, tl: -1, tr: 0.9, br: 0.7 }[side] || 0, dy = { t: -1, b: 1, tl: -0.8, tr: -0.7, br: 0.9 }[side] || 0;
@@ -93,7 +102,7 @@ export class TransitMap {
       g.onclick = (e) => { if (!e.detail) { e.stopPropagation(); onPick(id); } };        // screen readers click without a position
       this.stops.append(this.nodes[id] = g);
     }
-    this.world.append(scene, this.lines, this.trip, this.stops, this.pins); svg.append(this.world);
+    this.world.append(scene, this.areas, this.plates, this.lines, this.trip, this.stops, this.pins); svg.append(this.world);
     this.keys(); this.gestures();
     new ResizeObserver(() => { this.view = null; this.frame(); }).observe(svg);
   }
@@ -129,6 +138,13 @@ export class TransitMap {
     this.svg.classList.toggle("free", !smooth);
     this.frame();
   }
+  // Fills the free space with one emirate.
+  visit(id) {
+    const [x0, y0, x1, y1] = EMIRATES[id].box, { L, R, T, B } = this.free(), mx = Math.min(90, (R - L) * 0.16), my = 34;
+    const k = Math.min(MAX_ZOOM * 0.8, (R - L - 2 * mx) / (x1 - x0), (B - T - 2 * my) / (y1 - y0));
+    this.view = { k, x: (L + R) / 2 - k * (x0 + x1) / 2, y: (T + B) / 2 - k * (y0 + y1) / 2 };
+    this.svg.classList.remove("free"); this.frame(); this.onVisit?.(id);
+  }
   step(by) { const b = this.free(); this.zoom(by, (b.L + b.R) / 2, (b.T + b.B) / 2); }
   whole() { this.view = null; this.svg.classList.remove("free"); const r = this.route; this.route = null; this.frame(); this.route = r; if (r) this.view = { ...this.now }; }
   // The stations nearest a point on screen, closest first, as [distance in pixels, id].
@@ -163,7 +179,11 @@ export class TransitMap {
       pinch = gap;
     });
     for (const n of ["pointerup", "pointercancel"]) svg.addEventListener(n, (e) => { fingers.delete(e.pointerId); pinch = 0; });
-    svg.addEventListener("click", (e) => { if (moved < 8 && e.detail) this.tap(...spot(e)); });
+    svg.addEventListener("click", (e) => {
+      if (moved >= 8 || !e.detail) return;
+      const sign = e.target.closest?.("[data-emirate]");
+      if (sign) this.visit(sign.dataset.emirate); else this.tap(...spot(e));
+    });
     svg.addEventListener("wheel", (e) => { e.preventDefault(); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 240), ...spot(e), 0, 0, false); }, { passive: false });
   }
   // Fits the interesting part into the space that no panel covers.
@@ -180,6 +200,10 @@ export class TransitMap {
     this.svg.classList.toggle("tiny", k < 0.5);
     this.svg.classList.toggle("zoomed", k > this.least * 1.05);
     this.svg.style.setProperty("--k", k);
+    for (const g of this.plates.children) {          // plates stay the same size on screen
+      const id = g.dataset.emirate, [x, y, right] = EMIRATES[id].plate;
+      g.setAttribute("transform", `translate(${x} ${y}) scale(${1 / k}) translate(${right ? -plateWidth(id) : 0} ${-PLATE_H / 2})`);
+    }
     const px = Math.min(1.25, Math.max(1, 1 / k * 0.8));
     for (const g of Object.values(this.nodes)) {
       const t = g.lastChild, off = 11 * px;

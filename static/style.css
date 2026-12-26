@@ -204,3 +204,12 @@ svg.logo.metro{background:var(--red);border-radius:50%}svg.logo.green{background
 .opt-lines{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px}.opt-lines .ride{font-weight:400;gap:5px}.opt-lines svg.logo{width:20px;height:20px;padding:3px;border-radius:5px}.opt-lines svg.logo.metro{border-radius:50%}
 .needs{flex-basis:100%}
 .line{display:inline-flex;align-items:center;gap:5px}.mark{width:18px;height:18px;fill:#fff;stroke:none;flex:none}
+
+/* emirates: tinted areas and number-plate badges */
+.ad{--e:#7d5a00}.dxb{--e:#b3400d}.shj{--e:#3f4fa0}.ajm{--e:#a83264}.uaq{--e:#1a6f8a}.rak{--e:#3e7026}.fuj{--e:#00695c}
+.area{fill:var(--e);fill-opacity:.15;stroke:#fff;stroke-width:5;stroke-dasharray:14 9;stroke-opacity:.85}.area.dxb{fill-opacity:.05}
+.plate{display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgb(45 18 51/.35))}.plate .face{fill:#e6ebf2;stroke:#111;stroke-width:2}.plate .rim{fill:none;stroke:#fff;stroke-width:1.2}.plate .band{fill:var(--e)}.plate .emblem{fill:#fff}.plate .outline{fill:var(--e)}
+.plate text{fill:#111}.plate .raised{filter:drop-shadow(.7px .9px 0 #fff) drop-shadow(.4px .5px .3px rgb(0 0 0/.45))}.plate .ar{font:700 13px/1 "Segoe UI","Geeza Pro","Noto Sans Arabic",Tahoma,sans-serif}.plate .en{font:400 14.5px/1 "Saira Stencil One","Arial Black",sans-serif}
+.plates g{cursor:pointer}.plates g:focus-visible{outline:none}.plates g:focus-visible .face,.plates g:hover .face{stroke-width:4}.on .plates{display:none}
+#emirates{display:none}
+@media (max-width:900px){.plates{display:none}#emirates{order:1;display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;flex:none;scrollbar-width:thin}#emirates{width:100%;max-width:100vw}#emirates button{flex:none;min-height:48px;padding:5px 0;background:none}#emirates svg{width:auto;height:38px;stroke:none}}
