@@ -125,7 +125,9 @@ def ride_leg(line: dict, i: int, j: int) -> Leg:
     fare = line["flat_fare"]
     if isinstance(fare, list):                  # some operators charge a different fare each way
         fare = fare[0 if j > i else 1]
-    if line.get("pairs"):
+    if line.get("times"):
+        minutes = max(2, abs(line["times"][j] - line["times"][i]))
+    elif line.get("pairs"):
         minutes, fare = line["pairs"][f"{span[0]}|{span[-1]}"]
     elif line["minutes"]:
         minutes = line["minutes"]
@@ -184,8 +186,9 @@ def _nearby(p: Point, limit=MAX_WALK_M):
                 yield sid, walk_leg(p, q)
 
 
-def search(origin: Point, dest: Point, blocked: frozenset = frozenset()) -> list[Journey]:
-    """Every sensible journey, undominated on (minutes, fare, walking, rides)."""
+def search(origin: Point, dest: Point, blocked: frozenset = frozenset(), modes=None) -> list[Journey]:
+    """Every sensible journey, undominated on (minutes, fare, walking, rides). modes limits the vehicles used."""
+    lines = [l for l in LINES.values() if l["name"] not in blocked and (not modes or l["mode"] in modes)]
     direct = metres(origin.at, dest.at) * DETOUR if walkable(origin.stop_id, dest.stop_id) else math.inf
     results: list = []
     if direct <= MAX_WALK_M:
@@ -201,8 +204,8 @@ def search(origin: Point, dest: Point, blocked: frozenset = frozenset()) -> list
         reached = []
         for sid, j in frontier:
             used = {r.line for r in j.rides}     # by route, so the two Red Line branches can connect
-            for line in LINES.values():
-                if line["name"] in blocked or line["id"] in used or sid not in line["stops"]:
+            for line in lines:
+                if line["id"] in used or sid not in line["stops"]:
                     continue
                 i = line["stops"].index(sid)
                 for k, other in enumerate(line["stops"]):
@@ -237,7 +240,19 @@ ORDER = {
     "fastest": lambda j: (j.minutes, j.fare, j.changes),
     "fewest changes": lambda j: (j.changes, j.minutes, j.fare),
     "least walking": lambda j: (j.walking, j.minutes, j.fare),
+    "by metro": lambda j: (_riding(j, {"bus"}), j.minutes, j.fare),
+    "by bus": lambda j: (_riding(j, MODES["by metro"]), j.minutes, j.fare),
 }
+MODES = {"by metro": {"metro", "rail"}, "by bus": {"bus"}}
+
+
+def _riding(j: Journey, modes) -> int:
+    return sum(r.minutes for r in j.rides if r.mode in modes)
+
+
+def only(j: Journey, preference: str) -> bool:
+    """True if every ride is by metro (or train), or every ride is by bus."""
+    return bool(j.rides) and all(r.mode in MODES[preference] for r in j.rides)
 
 
 def rank(journeys: list[Journey], preference: str) -> list[Journey]:
@@ -246,9 +261,18 @@ def rank(journeys: list[Journey], preference: str) -> list[Journey]:
 
 def plan(points: list[Point], preference="fastest", blocked=frozenset(), dwell=10) -> list[Journey]:
     """Plans through each point in turn. Points between the first and last are visits."""
+    if preference in MODES:
+        # One kind of vehicle if that works, otherwise as much of it as possible.
+        pure = [j for j in _plan(points, "fastest", blocked, dwell, MODES[preference]) if j.rides]
+        if pure:
+            return pure
+    return _plan(points, preference, blocked, dwell)
+
+
+def _plan(points, preference, blocked, dwell, modes=None) -> list[Journey]:
     options = [Journey()]
     for n, (a, b) in enumerate(zip(points, points[1:])):
-        found = rank(search(a, b, blocked), preference)[:8]
+        found = rank(search(a, b, blocked, modes), preference)[:8]
         grown = []
         for o in options:
             for f in found:

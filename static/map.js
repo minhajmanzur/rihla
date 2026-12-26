@@ -15,6 +15,7 @@ const STOPS = {
   abubaker: [795, 165, "Abu Baker", "r"], abuhail: [825, 135, "Abu Hail", "r"], qiyadah: [855, 105, "Al Qiyadah", "r"], stadium: [885, 75, "Stadium", "tr"],
   nahda: [980, 110, "Al Nahda", "r"], freezone: [980, 145, "Airport Free Zone", "r"], qusais: [980, 180, "Al Qusais", "r"], etisalat: [980, 215, "e&", "b"],
   oudmetha: [590, 290, "Oud Metha", "r"], healthcare: [620, 330, "Healthcare City", "r"], jadaf: [650, 360, "Al Jadaf", "r"], creek: [680, 390, "Creek", "r"],
+  satwabus: [400, 265, "Satwa Bus Station", "l"], jafiliyabus: [450, 235, "Jafiliya Bus Station", "l"], karamabus: [500, 205, "Karama Bus Station", "l"], oudmethabus: [555, 335, "Oud Metha Bus", "b"],
   dubaimall: [470, 470, "Dubai Mall", "b", 1], jubail: [815, -20, "Sharjah, Al Jubail", "t", 1], muwaileh: [1060, 215, "Muwaileh", "b"],
   ajman: [920, -140, "Ajman", "t", 1], rak: [1180, -260, "Ras Al Khaimah", "l", 1], nakheelrak: [1240, -320, "Al Nakheel, RAK", "t"], fujairah: [1340, 20, "Fujairah", "t", 1], alain: [740, 840, "Al Ain", "r", 1],
   dxbrail: [150, 870, "Dubai Etihad Rail", "b"], adrail: [-40, 930, "Abu Dhabi Etihad Rail", "b"], mzayedrail: [-180, 930, "Madinat Zayed", "t"], liwarail: [-270, 930, "Liwa", "b"],
@@ -25,7 +26,14 @@ const RED = "nationalpaints dmcc sobha fardan internetcity insurancemarket moe e
 const LINES = {
   E306: ["bus", "jubail", [600, -20], [590, -10], "ghubaiba"], E303: ["bus", "jubail", [750, -20], [745, -15], [745, 215], "union"],
   E307: ["bus", "jubail", [790, -20], "dcc"], E307A: ["bus", "jubail", [825, -20], "abuhail"], E308: ["bus", "jubail", [885, -20], "stadium"],
-  E315: ["bus", "muwaileh", "etisalat"], 29: ["bus", "ghubaiba", [540, 200], [540, 400], "dubaimall"], F13: ["bus", "burjkhalifa", "dubaimall"],
+  E315: ["bus", "muwaileh", "etisalat"], F13: ["bus", "burjkhalifa", "dubaimall"],
+  // Dubai city buses run beside the metro, so they are only drawn when a journey uses them.
+  8: ["city", "ghubaiba", [500, 150], [30, 620], [30, 690], "ibnbattuta"], 9: ["city", "ghubaiba", [520, 150], [350, 320], "businessbay"], 22: ["city", "dcc", "stadium"],
+  "21B": ["city", "ghubaiba", "sharafdg", "burjuman", "adcb", "max", "wtc", "towers"], 27: ["city", "union", "dcc", [790, 470], "dubaimall"], 28: ["city", "oudmethabus", "adcb", [540, 420], "dubaimall"],
+  29: ["city", "ghubaiba", "sharafdg", "burjuman", "adcb", "towers", [510, 430], "dubaimall"], "32C": ["city", "jafiliyabus", [700, 440], "emirates"], 33: ["city", "karamabus", "dcc", "emirates"],
+  81: ["city", "moe", "insurancemarket", [330, 610], "dubaimall"], 83: ["city", "fardan", "max", "sharafdg", "ghubaiba"], 88: ["city", "dcc", "adcb", "max", "garmin"], 91: ["city", "ghubaiba", "sharafdg", [500, 280], "businessbay"],
+  93: ["city", "moe", "satwabus", "ghubaiba"], C01: ["city", "t3", "union", "sharafdg", "satwabus"], C03: ["city", "abuhail", "sharafdg", "burjuman", "karamabus"], C09: ["city", "satwabus", "ghubaiba", "alras", "union", "rigga", "abuhail", "qiyadah"],
+  C18: ["city", "oudmethabus", "oudmetha", "burjuman", "sharafdg", "stadium"], X02: ["city", "union", "sharafdg", "satwabus"], X23: ["city", "ghubaiba", "sharafdg", "burjuman", "oudmetha"], X92: ["city", "ghubaiba", [470, 230], "max"],
   E101: ["bus", "ibnbattuta", [-10, 740], [-150, 880], "abudhabi"], E100: ["bus", "ghubaiba", [500, 150], [-110, 760], [-200, 850], "abudhabi"],
   E201: ["bus", "ghubaiba", [540, 200], [540, 640], "alain"], CX90: ["bus", "abudhabi", [-120, 985], [595, 985], "alain"], MR1: ["bus", "abudhabi", "adrail"],
   E400: ["bus", "union", [752, 208], [752, -2], [890, -140], "ajman"], E411: ["bus", "etisalat", [1040, 155], [1040, -20], "ajman"], 112: ["bus", "jubail", [840, -60], "ajman"],
@@ -74,7 +82,7 @@ export class TransitMap {
     const scene = S("g", { class: "scene", "aria-hidden": "true" }); scene.innerHTML = SCENE;       // fixed drawing, no user text
     this.lines = S("g", { class: "lines", "aria-hidden": "true" }); this.trip = S("g", { class: "trip", "aria-hidden": "true" });
     this.stops = S("g", { class: "stops" }); this.pins = S("g", { "aria-hidden": "true" });
-    for (const [id, [kind, ...pts]] of Object.entries(LINES)) this.lines.append(S("path", { d: route(pts), class: kind }));
+    for (const [id, [kind, ...pts]] of Object.entries(LINES)) if (kind !== "city") this.lines.append(S("path", { d: route(pts), class: kind }));
     this.nodes = {};
     for (const [id, [x, y, name, side, major]] of Object.entries(STOPS)) {
       const dx = { l: -1, r: 1, tl: -1, tr: 0.9, br: 0.7 }[side] || 0, dy = { t: -1, b: 1, tl: -0.8, tr: -0.7, br: 0.9 }[side] || 0;
@@ -193,7 +201,7 @@ export class TransitMap {
       if (l.kind === "ride") {
         const [kind, ...all] = LINES[l.line]; let a = all.indexOf(l.start_id), b = all.indexOf(l.end_id), part = all.slice(Math.min(a, b), Math.max(a, b) + 1);
         if (a > b) part.reverse();
-        const d = route(part), case_ = S("path", { d, class: "case" }), p = S("path", { d, class: kind });
+        const d = route(part), case_ = S("path", { d, class: "case" }), p = S("path", { d, class: kind === "city" ? "bus" : kind });
         this.trip.append(case_, p);
         const len = p.getTotalLength(), dur = Math.min(1.4, 0.35 + len / 500);
         for (const n of [case_, p]) { n.style.cssText = `--len:${len};animation:draw ${dur}s ${wait}s cubic-bezier(.5,0,.3,1) backwards`; }

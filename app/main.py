@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from . import dialogue, llm, vision
-from .planner import NET, STOPS, rank
+from .planner import NET, STOPS, only, rank
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
 app = FastAPI(title="Rihla")
@@ -75,16 +75,23 @@ def leg(l):
     return {k: getattr(l, k) for k in ("kind", "start", "end", "minutes", "line_name", "mode", "towards", "wait", "metres", "line", "start_id", "end_id", "note")}
 
 
+def option(p, j) -> dict:
+    return {"preference": p, "minutes": j.minutes, "fare": j.fare, "changes": j.changes, "walking": j.walking,
+            "lines": [r.line_name for r in j.rides], "steps": dialogue.sentence_steps(j.legs)}
+
+
 def state(s: dialogue.Session) -> dict:
     alts = []
     if s.journey:
         for p in ("fastest", "cheapest", "fewest changes", "least walking"):
             j = rank(s.options, p)[0]
-            alts.append({"preference": p, "minutes": j.minutes, "fare": j.fare, "changes": j.changes, "walking": j.walking,
-                         "lines": [r.line_name for r in j.rides], "steps": dialogue.sentence_steps(j.legs)})
+            alts.append(option(p, j))
     return {
         "origin": s.origin and s.origin.name, "destination": s.dest and s.dest.name, "preference": s.preference,
         "blocked": sorted(s.blocked), "step": s.step, "options": alts,
+        # A metro and a bus journey for the same trip. "only" is false when it needs a ride on the other kind.
+        "modes": [{**(option(m, j) if j else {"preference": m}), "found": bool(j), "only": bool(j) and only(j, m)}
+                  for m, j in s.modes.items()] if s.journey else [],
         "journey": s.journey and {"legs": [leg(l) for l in s.journey.legs], "minutes": s.journey.minutes, "fare": s.journey.fare,
                                   "changes": s.journey.changes, "walking": s.journey.walking,
                                   "steps": dialogue.sentence_steps(s.journey.legs)},

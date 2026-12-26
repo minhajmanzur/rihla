@@ -71,7 +71,7 @@ def describe_objects(objects) -> str:
 def _codes(text: str) -> set[str]:
     """Bus codes on a sign, allowing for the common OCR slips O/0, and spaces such as 'E 303'."""
     fixed = re.sub(r"(?<=\d)[oO]|(?<=[EF])[oO](?=\d)|(?<=E\d)[oO]", "0", text.upper())
-    return {c.replace(" ", "") for c in re.findall(r"\b[EF] ?\d{2,3}[A-Z]?\b", fixed)}
+    return {c.replace(" ", "") for c in re.findall(r"\b[EFXC] ?\d{2,3}[A-Z]?\b", fixed)}
 
 
 def _station_note(text: str, s: Session) -> str:
@@ -101,7 +101,11 @@ def check_journey(text: str, s: Session) -> dict:
     known = {l["name"].upper() for l in LINES.values()}
 
     if ride.mode == "bus":
-        if ride.line_name.upper() in codes or re.search(rf"\b{re.escape(ride.line_name)}\b", text, re.I):
+        # A bare number may be a gate or a platform, so it only counts first on the sign or after "bus" or "route".
+        before = r"(?:^\s*|\b(?:bus|route|no\.?|number) ?)" if ride.line_name[0].isdigit() else r"\b"
+        if not codes and (n := re.match(r"\s*(\d{1,3}[A-Z]?)\b", text.upper())) and n[1] in known:
+            codes = {n[1]}
+        if ride.line_name.upper() in codes or re.search(rf"{before}{re.escape(ride.line_name)}\b", text, re.I):
             return {"verdict": "match", "line": ride.line_name}
         if codes:
             return {"verdict": "mismatch", "line": sorted(codes)[0], "need": ride.line_name, "noun": "bus",

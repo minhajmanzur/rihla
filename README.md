@@ -4,7 +4,7 @@ A voice guide for getting around by public transport. *Rihla* is Arabic for "jou
 
 **Try it live: [rihla-3eph.onrender.com](https://rihla-3eph.onrender.com)** (the first visit can take about a minute while the free server wakes up)
 
-It covers the full Dubai Metro, the RTA buses to Sharjah, Ajman, Abu Dhabi, Al Ain and Fujairah, the RAKTA buses to Ras Al Khaimah, and the open Etihad Rail stations.
+It covers the full Dubai Metro, 21 Dubai city bus routes, the RTA buses to Sharjah, Ajman, Abu Dhabi, Al Ain and Fujairah, the RAKTA buses to Ras Al Khaimah, and the open Etihad Rail stations.
 
 It plans a journey, keeps up when plans change, and uses the camera to read signs and describe what is nearby. The two halves share one memory: when you read a bus sign, Rihla checks it against the journey you are on.
 
@@ -47,6 +47,7 @@ To add Gemini, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`. Rihla the
 | Between emirates | "From RAK to Abu Dhabi", "Cheapest way from Ajman to Dubai Mall", "From Dubai train station to Abu Dhabi train station" |
 | Options | "What are my other options", "show me the fastest route", "where do I change?" |
 | Interrupt | "I need a pharmacy first", "skip the pharmacy", "take me to Dubai Frame instead" |
+| Metro or bus | "Show me the bus journey", "from Union to Dubai Mall by metro", "bus only" |
 | Disruption | "The Red Line is closed", "E306 is running again", "I missed my bus" |
 | Progress | "What's next?", "repeat", "I'm at Union" |
 | Look | "What is in front of me?", "Read the sign", "Is this my bus?", "Find the bus", "Where is the entrance?" |
@@ -97,7 +98,7 @@ speech or typing -> command (rules, then Gemini if needed) -> planner or vision 
 ## Limits
 
 - **Not a safety device.** Rihla can be wrong or miss things. Never rely on it to decide whether it is safe to move, cross or board.
-- **The network is a hand-made sample**: every Dubai Metro station, the main intercity buses and six Etihad Rail stations. It does not include city bus networks, the Dubai Tram or Umm Al Quwain. Intercity fares and trip counts were read from published timetables in November and December 2026. Zones, waits, some running times and the MR1 fare are estimates (marked in `scripts/build_network.py`), and anything may be out of date.
+- **The network is a hand-made sample**: every Dubai Metro station, the main intercity buses, 21 of Dubai's many city bus routes and six Etihad Rail stations. City bus times come from one timetabled departure per route, read on 26 December 2026; the same time is assumed in both directions, and only stops at stations in the network are included. It does not include other city buses, the Dubai Tram or Umm Al Quwain. Intercity fares and trip counts were read from published timetables in November and December 2026. Zones, waits, some running times and the MR1 fare are estimates (marked in `scripts/build_network.py`), and anything may be out of date.
 - **Few departures**: some services run only a few times a day, and Etihad Rail must be booked. Rihla warns about this, but its journey times do not include a long wait for the next departure. RTA's official feed needs approval, and there are no live departures.
 - Without Gemini, vision cannot recognise doors, stairs or painted crossings in words, and reads English only.
 - The on-device vision models load from a CDN, so the first photo question needs a connection.
@@ -112,7 +113,7 @@ speech or typing -> command (rules, then Gemini if needed) -> planner or vision 
 .\.venv\Scripts\python -m pytest -q
 ```
 
-The 115 automated tests cover the planner and the four preferences, every station being selectable and reachable, intercity fares, stations that are not open yet, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
+The 133 automated tests cover the planner and the four preferences, metro and bus journeys side by side, every station being selectable and reachable, intercity fares, stations that are not open yet, command understanding, the five-step demo in order, rerouting when a line stops, exact sign matching (match, mismatch, unknown code, OCR slips), unreadable and low-confidence signs, safety wording, object finding, landmarks, the HTTP API, input validation, and the rule that a photo is never sent to a cloud reader without explicit consent.
 
 ## Develop
 

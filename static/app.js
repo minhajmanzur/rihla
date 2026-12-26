@@ -102,7 +102,7 @@ addEventListener("keydown", (e) => {
 // ---------- conversation ----------
 function add(who, text, aloud = false) {
   // The journey panel lists the steps, so on screen they are folded away. They are still spoken in full.
-  const steps = who === "it" && text.match(/First, .*?(?= The fastest option| You could save| Before you go:| I can't confirm|$)/s)?.[0];
+  const steps = who === "it" && text.match(/First, .*?(?= The fastest option| You could save| By [a-z ]+ only, it takes| Before you go:| I can't confirm|$)/s)?.[0];
   const p = el("div", { className: `msg ${who}` }, el("p", { textContent: steps ? text.replace(steps, "").replace(/\s+/g, " ").trim() : text }));
   if (steps) p.append(el("details", {}, el("summary", { textContent: "Read the steps" }), el("p", { textContent: steps })));
   $("hello").hidden = who === "me" || $("hello").hidden;
@@ -162,6 +162,19 @@ function render(s) {
     box.append(el("p", { className: "eyebrow", textContent: "Your trip" }),
       el("h2", { className: "big", textContent: time(j.minutes) }),
       el("p", { className: "sum" }, `${s.origin} to ${s.destination}. `, el("b", { textContent: dh(j.fare) }), ` fare, ${changes(j.changes)}.`));
+    // Metro and bus side by side. Each says so if it needs a ride on the other kind.
+    const both = el("div", { className: "pick modes", role: "group" });
+    both.setAttribute("aria-label", "Metro or bus");
+    for (const o of s.modes) {
+      const bus = o.preference === "by bus", name = bus ? "Bus" : o.lines?.includes("Etihad Rail") ? "Metro and train" : "Metro", current = o.found && o.preference === s.preference;
+      const b = el("button", { type: "button", disabled: !o.found },
+        el("span", { className: "opt-name" }, el("span", { textContent: name + (o.found && o.only ? " only" : "") }), current ? el("span", { className: "opt-now", textContent: "Current" }) : ""),
+        el("span", { className: "opt-metric", textContent: o.found ? `${time(o.minutes)} · ${dh(o.fare)} · ${changes(o.changes)}` : `No ${bus ? "bus" : "metro"} journey found` }),
+        el("span", { className: "opt-lines", textContent: o.found ? o.lines.join(", ") + (o.only ? "" : bus ? ". Needs a metro ride" : ". Needs a bus ride") : "" }));
+      b.dataset.ask = `Show me the ${bus ? "bus" : "metro"} journey`;
+      b.setAttribute("aria-pressed", String(current));
+      both.append(b);
+    }
     const pick = el("div", { className: "pick", role: "group" });
     pick.setAttribute("aria-label", "Ways to travel");
     const words = { fastest: ["Fastest", "fastest route"], cheapest: ["Cheapest", "cheapest route"], "fewest changes": ["Fewest changes", "route with the fewest changes"], "least walking": ["Least walking", "route with the least walking"] };
@@ -194,7 +207,7 @@ function render(s) {
     const end = el("li", { className: `end ${atEnd ? "now" : ""}` }, el("div", {}, atEnd ? el("span", { className: "tag", textContent: "Now" }) : "", el("b", { textContent: s.destination })));
     if (atEnd) end.setAttribute("aria-current", "step");
     ol.append(end);
-    box.append(pick, ol);
+    box.append(el("h3", { className: "ways", textContent: "Metro or bus" }), both, el("h3", { className: "ways", textContent: "Best of both" }), pick, ol);
     if (s.blocked.length) box.append(el("p", { className: "off", textContent: `Avoiding ${s.blocked.join(", ")}.` }));
     box.append(el("p", { className: "note", textContent: "Sample network. Times and fares are estimates, not live times. Check the RTA S'hail app before you travel." }), credit());
     const next = el("button", { type: "button", className: "next", textContent: "Next step", hidden: atEnd }); next.dataset.ask = "What's next?";

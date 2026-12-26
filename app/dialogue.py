@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass, field
 
 from . import llm, places
-from .planner import LINES, NET, STOPS, Journey, Point, plan, rank
+from .planner import LINES, MODES, NET, STOPS, Journey, Point, only, plan, rank
 
 LINE_NAMES = {l["name"].lower(): l["name"] for l in LINES.values()}
 
@@ -34,6 +34,7 @@ class Session:
     preference: str = "fastest"
     blocked: set[str] = field(default_factory=set)
     options: list[Journey] = field(default_factory=list)
+    modes: dict[str, Journey | None] = field(default_factory=dict)      # the best trip by metro, and by bus
     journey: Journey | None = None
     step: int = 0
     pending: str = ""
@@ -63,6 +64,9 @@ VISION = re.compile(
     r"is (?:it|the (?:way|path|road)) clear", re.I)
 
 
+BUS, METRO = r"bus(?:es)?\b(?! (?:station|stop|terminal))", r"(?:metro|train)\b(?! station)"
+
+
 def _preference(t: str) -> str:
     if re.search(r"cheap|lowest (?:fare|price|cost)|less money|save money", t):
         return "cheapest"
@@ -72,6 +76,10 @@ def _preference(t: str) -> str:
         return "least walking"
     if re.search(r"fast|quick|soonest|hurry", t):
         return "fastest"
+    if re.search(rf"\b(?:by|using|only|just|prefer|take|on) (?:the |a )?{BUS}|\bbus(?:es)?[- ](?:only|journey|route|option|trip)s?\b|\b(?:without|avoid|no) (?:the )?metro\b", t):
+        return "by bus"
+    if re.search(rf"\b(?:by|using|only|just|prefer|take|on) (?:the |a )?{METRO}|\b(?:metro|train)[- ](?:only|journey|route|option|trip)s?\b|\b(?:without|avoid|no) (?:the |any )?bus(?:es)?\b", t):
+        return "by metro"
     return ""
 
 
@@ -85,7 +93,7 @@ def _line(t: str) -> str:
     return ""
 
 
-TAIL = (r"(?:\s*,?\s*(?:and\s+(?:explain|tell|show|say|let|where)\b.*|by (?:bus|metro|public transport)\b.*|"
+TAIL = (r"(?:\s*,?\s*(?:and\s+(?:explain|tell|show|say|let|where)\b.*|(?:only )?(?:by|using|on) (?:the |only |just )?(?:bus|buses|metro|train|public transport)\b(?! station).*|"
         r"(?:using|with|via|for) (?:the )?(?:cheap|fast|few|least|lowest|quick).*|instead|please|as (?:fast|cheap|quick).*))?[.?!]*$")
 GO = r"(?:reach|get to|go to|going to|travel to|take me to|way to|route to|journey to|bus to|metro to|directions to|head to|to)"
 
@@ -264,8 +272,13 @@ def replan(s: Session) -> bool:
 
 
 def _plan(s: Session):
-    s.options = plan([s.origin, *s.via, s.dest], s.preference, frozenset(s.blocked))
-    s.journey = s.options[0] if s.options else None
+    points, blocked = [s.origin, *s.via, s.dest], frozenset(s.blocked)
+    s.options = plan(points, "fastest" if s.preference in MODES else s.preference, blocked)
+    s.modes = {}
+    for m in MODES:
+        found = plan(points, m, blocked)
+        s.modes[m] = found[0] if found and any(r.mode in MODES[m] for r in found[0].rides) else None
+    s.journey = s.modes.get(s.preference) or (s.options[0] if s.options else None)
     s.step = 0
 
 
@@ -286,13 +299,41 @@ def fit(s: Session, found: list[Point], kind: str) -> Point | None:
     if not tries:
         return None
     best = rank([t[0][0] for t in tries], s.preference)[0]
-    s.options, s.via, at, p = next(t for t in tries if t[0][0] is best)
-    s.journey, s.step = best, 0
+    _, s.via, at, p = next(t for t in tries if t[0][0] is best)
     s.via_kinds.insert(at, kind)
+    _plan(s)
     return p
 
 
 NO_ROUTE = "I couldn't find a public transport journey for that in the network I know"
+
+
+def mode_name(j: Journey, m: str) -> str:
+    if m == "by bus":
+        return "bus"
+    kinds = {r.mode for r in j.rides}
+    return "metro and train" if {"metro", "rail"} <= kinds else "train" if "rail" in kinds else "metro"
+
+
+def mode_line(s: Session) -> str:
+    """The metro-only and bus-only journeys, when they differ from the one just described."""
+    out = ""
+    for m, j in s.modes.items():
+        if j and only(j, m) and not only(s.journey, m):
+            out += f" By {mode_name(j, m)} only, it takes {headline(j)}."
+    return out
+
+
+def way(s: Session, there: str = "") -> str:
+    """How a reply opens: "The cheapest way to Union is", or what happened to a request for metro or bus."""
+    if s.preference not in MODES:
+        return f"The {s.preference} {'way' if there else 'journey'}{there} is"
+    word, j = s.preference[3:], s.modes[s.preference]
+    if j and only(j, s.preference):
+        return f"The {mode_name(j, s.preference)} journey{there} is"
+    if j:
+        return f"There is no {word}-only journey{there}. The one with the most {word} travel is"
+    return f"I don't know a {word} journey{there}. The fastest way is"
 
 
 def warnings(j: Journey) -> str:
@@ -314,7 +355,7 @@ def not_open(text: str) -> str:
 def describe(s: Session, lead: str) -> str:
     if not s.journey.legs:
         return f"You're already at {s.dest.name}."
-    return f"{lead} {headline(s.journey)}. {say_steps(s.journey.legs)}{compare_line(s)}{warnings(s.journey)}"
+    return f"{lead} {headline(s.journey)}. {say_steps(s.journey.legs)}{compare_line(s)}{mode_line(s)}{warnings(s.journey)}"
 
 
 async def handle(text: str, s: Session) -> dict:
@@ -353,7 +394,7 @@ async def execute(c: Command, s: Session) -> str:
         return recall(s, c.place)
     if c.intent == "reset":
         s.origin = s.dest = s.journey = None
-        s.via, s.via_kinds, s.options, s.blocked = [], [], [], set()
+        s.via, s.via_kinds, s.options, s.blocked, s.modes = [], [], [], set(), {}
         s.pending = s.waiting_stop = ""
         s.step, s.preference = 0, "fastest"
         return "Journey cleared. Where would you like to go?"
@@ -381,7 +422,7 @@ async def execute(c: Command, s: Session) -> str:
     if not s.journey:
         if c.intent == "preference":
             s.preference = c.preference
-            return f"OK, I'll look for the {c.preference} journey. Where would you like to go?"
+            return f"OK, I'll look for the {c.preference.removeprefix('by ')} journey. Where would you like to go?"
         s.pending = "destination"
         return "We don't have a journey yet. Where would you like to go?"
 
@@ -393,7 +434,7 @@ async def execute(c: Command, s: Session) -> str:
     if c.intent == "preference":
         rebase(s)
         s.preference = c.preference
-        return describe(s, f"The {c.preference} journey is") if replan(s) else NO_ROUTE + "."
+        return describe(s, way(s)) if replan(s) else NO_ROUTE + "."
     if c.intent == "explain":
         return say_changes(Journey(s.journey.legs[s.step:]))
     if c.intent == "summary":
@@ -408,6 +449,9 @@ async def execute(c: Command, s: Session) -> str:
                 seen.add(key)
                 used = join([r.line_name for r in j.rides]) if j.rides else "walking"
                 lines.append(f"{pref.capitalize()}: {used}, {headline(j)}.")
+        for m, j in s.modes.items():
+            if j and only(j, m):
+                lines.append(f"By {mode_name(j, m)} only: {join([r.line_name for r in j.rides])}, {headline(j)}.")
         return ("There is one sensible option. " if len(lines) == 1 else "") + " ".join(lines) + " Say which you prefer."
     if c.intent == "missed":
         r = s.next_ride()
@@ -485,7 +529,7 @@ async def do_plan(c: Command, s: Session) -> str:
     if s.waiting_stop:
         kind, s.waiting_stop = s.waiting_stop, ""
         return await do_add_stop(Command("add_stop", place=kind), s)
-    lead = f"The {s.preference} way to {s.dest.name} is"
+    lead = way(s, f" to {s.dest.name}")
     if c.origin and s.origin.stop_id == "jubail" and "jubail" not in c.origin:
         lead = f"I'll start you at {s.origin.name} in Sharjah. " + lead
     return describe(s, lead)

@@ -1,7 +1,8 @@
 """Writes data/network.json. Stop positions are approximate, to within a few hundred metres.
 
 Intercity routes, fares and trip counts come from published operator timetables as read in November and
-December 2026 (RTA, SRTA, RAKTA, Ajman Transport, Abu Dhabi Mobility, Etihad Rail). Running times marked
+December 2026 (RTA, SRTA, RAKTA, Ajman Transport, Abu Dhabi Mobility, Etihad Rail). Dubai city bus times
+are from one departure per route, read on 26 December 2026, and stop at network stations only. Running times marked
 "estimate" below were not published, so they are our own guesses.
 """
 import json
@@ -66,7 +67,7 @@ STOPS = {
  "healthcare": ("Dubai Healthcare City", 25.2309, 55.3228, 6, ["healthcare city"]),
  "jadaf": ("Al Jadaf", 25.2254, 55.3339, 6, ["jaddaf"]),
  "creek": ("Creek", 25.2189, 55.3390, 6, ["creek station"]),
- # Dubai bus stations within a walk of the metro. No line in this network calls at them.
+ # Dubai bus stations
  "jafiliyabus": ("Al Jafiliya Bus Station", 25.2327, 55.2924, 6, []),
  "karamabus": ("Al Karama Bus Station", 25.2378, 55.3030, 6, []),
  "oudmethabus": ("Oud Metha Bus Station", 25.2445, 55.3132, 6, []),
@@ -105,6 +106,10 @@ def line(id, name, mode, stops, headway, speed, fare=None, minutes=None, towards
 def rare(id, name, mode, stops, trips, fare, minutes, wait=30, **more):
     """A service with few departures. People plan around its timetable, so the wait is capped and a warning is given instead."""
     return line(id, name, mode, stops, round(18 * 60 / trips), 0, fare, minutes, trips=trips, wait=wait, **more)
+
+def city(id, headway, **times):
+    """A Dubai city bus. times: stop -> minutes from the first stop. The same is assumed both ways."""
+    return line(id, id, "bus", list(times), headway, 0, times=list(times.values()))
 
 def train(id, stops, trips, pairs, extra=""):
     """pairs: "from|to" -> [minutes, lowest Comfort fare]. The same both ways."""
@@ -147,7 +152,27 @@ LINES = [
  train("ER-FUJ", ["adrail", "dhaidrail", "fujrail"], 2, {"adrail|dhaidrail": [92, 59], "dhaidrail|fujrail": [25, 19], "adrail|fujrail": [119, 55]}),
  train("ER-LIW", ["adrail", "mzayedrail", "liwarail"], 4, {"adrail|mzayedrail": [53, 49], "mzayedrail|liwarail": [27, 19], "adrail|liwarail": [80, 59]},
        " Liwa trains are only confirmed until 3 January 2027."),
- line("29", "29", "bus", ["ghubaiba", "dubaimall"], 20, 0, None, 40),
+ city("8", 30, ghubaiba=0, ibnbattuta=76),
+ city("9", 20, ghubaiba=0, businessbay=36),
+ city("21B", 30, ghubaiba=0, sharafdg=9, burjuman=16, adcb=24, max=30, wtc=36, towers=40),
+ city("22", 30, dcc=0, stadium=13),
+ city("27", 30, union=0, dcc=12, dubaimall=45),
+ city("28", 25, oudmethabus=0, adcb=30, dubaimall=72),
+ city("29", 30, ghubaiba=0, sharafdg=7, burjuman=12, adcb=17, towers=33, dubaimall=49),
+ city("32C", 18, jafiliyabus=0, emirates=13),
+ city("33", 30, karamabus=0, dcc=32, emirates=50),
+ city("81", 40, moe=0, insurancemarket=4, dubaimall=65),
+ city("83", 35, fardan=0, max=41, sharafdg=67, ghubaiba=72),
+ city("88", 35, dcc=0, adcb=15, max=20, garmin=70),
+ city("91", 30, ghubaiba=0, sharafdg=10, businessbay=41),
+ city("93", 30, moe=0, satwabus=68, ghubaiba=97),
+ city("C01", 20, t3=0, union=24, sharafdg=65, satwabus=90),
+ city("C03", 22, abuhail=0, sharafdg=68, burjuman=77, karamabus=91),
+ city("C09", 30, satwabus=0, ghubaiba=36, alras=54, union=67, rigga=72, abuhail=90, qiyadah=102),
+ city("C18", 30, oudmethabus=0, oudmetha=14, burjuman=21, sharafdg=27, stadium=80),
+ city("X02", 30, union=0, sharafdg=19, satwabus=31),
+ city("X23", 38, ghubaiba=0, sharafdg=8, burjuman=17, oudmetha=21),
+ city("X92", 25, ghubaiba=0, max=17),
  line("F13", "F13", "bus", ["burjkhalifa", "dubaimall"], 12, 0, None, 8),
 ]
 METRO = {s for l in LINES if l["mode"] == "metro" for s in l["stops"]}

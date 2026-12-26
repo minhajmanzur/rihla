@@ -27,7 +27,7 @@ class Understood(BaseModel):
     origin: str = ""
     destination: str = ""
     place: str = Field("", description="Place to stop at, or where the traveller is now, or a kind such as pharmacy")
-    preference: str = Field("", description="cheapest, fastest, fewest changes, least walking, or empty")
+    preference: str = Field("", description="cheapest, fastest, fewest changes, least walking, by metro, by bus, or empty")
     line: str = Field("", description="Line name such as E306 or Red Line")
 
 
@@ -73,7 +73,7 @@ async def understand(text, session):
         return None
     if u.intent == "unknown":
         return None
-    if u.preference not in ("cheapest", "fastest", "fewest changes", "least walking"):
+    if u.preference not in ("cheapest", "fastest", "fewest changes", "least walking", "by metro", "by bus"):
         u.preference = ""
     if (u.intent == "preference" and not u.preference) or (u.intent == "plan" and not (u.origin or u.destination)) \
             or (u.intent in ("add_stop", "progress") and not u.place):

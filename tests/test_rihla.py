@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from app import llm, places, vision
 from app.dialogue import Session, handle, parse_rules
 from app.main import STATIC, app
-from app.planner import LINES, STOPS, Journey, Leg, plan, rank, search, stop_point
+from app.planner import LINES, STOPS, Journey, Leg, only, plan, rank, search, stop_point
 
 ASK = "Find me the cheapest way to reach Dubai Mall from Sharjah"
 SIGN = "E303 Union"
@@ -64,8 +64,7 @@ def ids_in_map(block):
 
 def test_every_station_can_be_picked_on_the_map_or_in_the_list():
     drawn, _ = ids_in_map("STOPS")
-    walk_only = {"jafiliyabus", "karamabus", "oudmethabus", "satwabus"}      # in the list, beside a metro station on the map
-    assert drawn == set(STOPS) - walk_only
+    assert drawn == set(STOPS)
     listed = {s["id"] for s in TestClient(app).get("/api/config").json()["stations"]}
     assert listed == set(STOPS)
 
@@ -189,6 +188,68 @@ def test_demo_cheapest_route_uses_e306_and_a_real_dubai_mall_stop():
     assert s.preference == "cheapest" and s.origin.stop_id == "jubail" and s.dest.stop_id == "dubaimall"
     assert s.journey.rides[0].line_name == "E306"
     assert s.journey.fare == 15 and "15 dirhams" in r and "E306" in r
+
+
+# --- metro and bus side by side ---
+@pytest.mark.parametrize("a,b", [("union", "dubaimall"), ("ghubaiba", "moe"), ("dcc", "garmin"), ("ghubaiba", "ibnbattuta"), ("t3", "satwabus")])
+def test_metro_and_bus_journeys_are_both_offered(a, b):
+    s = Session()
+    talk(s, f"from {STOPS[a]['name']} to {STOPS[b]['name']}")
+    metro, bus = s.modes["by metro"], s.modes["by bus"]
+    assert only(bus, "by bus") and all(r.mode == "bus" for r in bus.rides)
+    assert metro and any(r.mode == "metro" for r in metro.rides)
+
+
+def test_choosing_bus_then_metro_changes_the_journey():
+    s = Session()
+    r = talk(s, "from Union to Mall of the Emirates")
+    assert "By bus only, it takes" in r
+    r = talk(s, "Show me the bus journey")
+    assert r.startswith("The bus journey is") and all(l.mode == "bus" for l in s.journey.rides) and "By metro only" in r
+    r = talk(s, "Show me the metro journey")
+    assert r.startswith("The metro journey is") and {l.line_name for l in s.journey.rides} == {"Red Line"}
+    assert min(j.minutes for j in s.options) <= s.journey.minutes
+
+
+def test_mode_choice_is_honest_when_it_is_impossible():
+    s = Session()
+    r = talk(s, "from Sharjah to Dubai Mall by metro")
+    assert "There is no metro-only journey" in r and s.dest.stop_id == "dubaimall" and s.journey.rides[0].mode == "bus"
+    s = Session()
+    assert "I don't know a metro journey" in talk(s, "from RAK to Ajman by metro") and s.modes["by metro"] is None and s.journey
+
+
+def test_bus_choice_survives_a_closed_line_and_an_added_stop():
+    s = Session()
+    talk(s, "from Union to Dubai Mall by bus")
+    first = s.journey.rides[0].line_name
+    talk(s, f"bus {first} is not running")
+    assert first not in {r.line_name for r in s.journey.rides} and only(s.journey, "by bus")
+    talk(s, "I need to stop at a pharmacy first")
+    assert only(s.journey, "by bus") and any(l.kind == "visit" for l in s.journey.legs)
+
+
+@pytest.mark.parametrize("text,pref", [
+    ("take the bus from Union to Dubai Mall", "by bus"), ("from Union to Dubai Mall using the metro", "by metro"), ("bus only", "by bus"),
+    ("without the metro", "by bus"), ("take me to Al Ain Bus Station", ""), ("from Union to Ajman bus station", ""), (ASK, "cheapest"),
+    ("Find me the cheapest way to reach Dubai Mall from Sharjah, and explain where I need to change buses.", "cheapest"),
+])
+def test_metro_and_bus_words(text, pref):
+    assert parse_rules(text, Session()).preference == pref
+
+
+def test_api_returns_both_modes():
+    st = TestClient(app).post("/api/say", json={"session": "modes-session-0001", "origin_id": "union", "destination_id": "moe"}).json()["state"]
+    assert [m["preference"] for m in st["modes"]] == ["by metro", "by bus"] and all(m["found"] and m["only"] and m["steps"] for m in st["modes"])
+
+
+def test_city_bus_numbers_on_signs():
+    s = Session()
+    talk(s, "from Al Ghubaiba to Business Bay by bus")
+    assert s.journey.rides[0].line_name == "9"
+    assert vision.look(s, "Is this my bus?", [], [sign("9 Business Bay")]).startswith("That matches your 9.")
+    assert "probably not your bus" in vision.look(s, "Is this my bus?", [], [sign("93 Mall of the Emirates")])
+    assert "matches" not in vision.look(s, "read the sign", [], [sign("Gate 9 Exit")])
 
 
 # --- conversation ---

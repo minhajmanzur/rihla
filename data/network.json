@@ -1628,20 +1628,512 @@
    "note": "Etihad Rail runs about 4 times a day on this route. Book ahead and arrive 20 minutes early. The fare shown is the lowest Comfort fare and can be much higher. Liwa trains are only confirmed until 3 January 2027."
   },
   {
+   "id": "8",
+   "name": "8",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "ibnbattuta"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "ghubaiba",
+    "ibnbattuta"
+   ],
+   "times": [
+    0,
+    76
+   ]
+  },
+  {
+   "id": "9",
+   "name": "9",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "businessbay"
+   ],
+   "headway": 20,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "ghubaiba",
+    "businessbay"
+   ],
+   "times": [
+    0,
+    36
+   ]
+  },
+  {
+   "id": "21B",
+   "name": "21B",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "sharafdg",
+    "burjuman",
+    "adcb",
+    "max",
+    "wtc",
+    "towers"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "ghubaiba",
+    "towers"
+   ],
+   "times": [
+    0,
+    9,
+    16,
+    24,
+    30,
+    36,
+    40
+   ]
+  },
+  {
+   "id": "22",
+   "name": "22",
+   "mode": "bus",
+   "stops": [
+    "dcc",
+    "stadium"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "dcc",
+    "stadium"
+   ],
+   "times": [
+    0,
+    13
+   ]
+  },
+  {
+   "id": "27",
+   "name": "27",
+   "mode": "bus",
+   "stops": [
+    "union",
+    "dcc",
+    "dubaimall"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "union",
+    "dubaimall"
+   ],
+   "times": [
+    0,
+    12,
+    45
+   ]
+  },
+  {
+   "id": "28",
+   "name": "28",
+   "mode": "bus",
+   "stops": [
+    "oudmethabus",
+    "adcb",
+    "dubaimall"
+   ],
+   "headway": 25,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "oudmethabus",
+    "dubaimall"
+   ],
+   "times": [
+    0,
+    30,
+    72
+   ]
+  },
+  {
    "id": "29",
    "name": "29",
    "mode": "bus",
    "stops": [
     "ghubaiba",
+    "sharafdg",
+    "burjuman",
+    "adcb",
+    "towers",
     "dubaimall"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "ghubaiba",
+    "dubaimall"
+   ],
+   "times": [
+    0,
+    7,
+    12,
+    17,
+    33,
+    49
+   ]
+  },
+  {
+   "id": "32C",
+   "name": "32C",
+   "mode": "bus",
+   "stops": [
+    "jafiliyabus",
+    "emirates"
+   ],
+   "headway": 18,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "jafiliyabus",
+    "emirates"
+   ],
+   "times": [
+    0,
+    13
+   ]
+  },
+  {
+   "id": "33",
+   "name": "33",
+   "mode": "bus",
+   "stops": [
+    "karamabus",
+    "dcc",
+    "emirates"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "karamabus",
+    "emirates"
+   ],
+   "times": [
+    0,
+    32,
+    50
+   ]
+  },
+  {
+   "id": "81",
+   "name": "81",
+   "mode": "bus",
+   "stops": [
+    "moe",
+    "insurancemarket",
+    "dubaimall"
+   ],
+   "headway": 40,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "moe",
+    "dubaimall"
+   ],
+   "times": [
+    0,
+    4,
+    65
+   ]
+  },
+  {
+   "id": "83",
+   "name": "83",
+   "mode": "bus",
+   "stops": [
+    "fardan",
+    "max",
+    "sharafdg",
+    "ghubaiba"
+   ],
+   "headway": 35,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "fardan",
+    "ghubaiba"
+   ],
+   "times": [
+    0,
+    41,
+    67,
+    72
+   ]
+  },
+  {
+   "id": "88",
+   "name": "88",
+   "mode": "bus",
+   "stops": [
+    "dcc",
+    "adcb",
+    "max",
+    "garmin"
+   ],
+   "headway": 35,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "dcc",
+    "garmin"
+   ],
+   "times": [
+    0,
+    15,
+    20,
+    70
+   ]
+  },
+  {
+   "id": "91",
+   "name": "91",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "sharafdg",
+    "businessbay"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "ghubaiba",
+    "businessbay"
+   ],
+   "times": [
+    0,
+    10,
+    41
+   ]
+  },
+  {
+   "id": "93",
+   "name": "93",
+   "mode": "bus",
+   "stops": [
+    "moe",
+    "satwabus",
+    "ghubaiba"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "moe",
+    "ghubaiba"
+   ],
+   "times": [
+    0,
+    68,
+    97
+   ]
+  },
+  {
+   "id": "C01",
+   "name": "C01",
+   "mode": "bus",
+   "stops": [
+    "t3",
+    "union",
+    "sharafdg",
+    "satwabus"
    ],
    "headway": 20,
    "kmh": 0,
    "flat_fare": null,
-   "minutes": 40,
+   "minutes": null,
+   "towards": [
+    "t3",
+    "satwabus"
+   ],
+   "times": [
+    0,
+    24,
+    65,
+    90
+   ]
+  },
+  {
+   "id": "C03",
+   "name": "C03",
+   "mode": "bus",
+   "stops": [
+    "abuhail",
+    "sharafdg",
+    "burjuman",
+    "karamabus"
+   ],
+   "headway": 22,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "abuhail",
+    "karamabus"
+   ],
+   "times": [
+    0,
+    68,
+    77,
+    91
+   ]
+  },
+  {
+   "id": "C09",
+   "name": "C09",
+   "mode": "bus",
+   "stops": [
+    "satwabus",
+    "ghubaiba",
+    "alras",
+    "union",
+    "rigga",
+    "abuhail",
+    "qiyadah"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "satwabus",
+    "qiyadah"
+   ],
+   "times": [
+    0,
+    36,
+    54,
+    67,
+    72,
+    90,
+    102
+   ]
+  },
+  {
+   "id": "C18",
+   "name": "C18",
+   "mode": "bus",
+   "stops": [
+    "oudmethabus",
+    "oudmetha",
+    "burjuman",
+    "sharafdg",
+    "stadium"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "oudmethabus",
+    "stadium"
+   ],
+   "times": [
+    0,
+    14,
+    21,
+    27,
+    80
+   ]
+  },
+  {
+   "id": "X02",
+   "name": "X02",
+   "mode": "bus",
+   "stops": [
+    "union",
+    "sharafdg",
+    "satwabus"
+   ],
+   "headway": 30,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "union",
+    "satwabus"
+   ],
+   "times": [
+    0,
+    19,
+    31
+   ]
+  },
+  {
+   "id": "X23",
+   "name": "X23",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "sharafdg",
+    "burjuman",
+    "oudmetha"
+   ],
+   "headway": 38,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
    "towards": [
     "ghubaiba",
-    "dubaimall"
+    "oudmetha"
+   ],
+   "times": [
+    0,
+    8,
+    17,
+    21
+   ]
+  },
+  {
+   "id": "X92",
+   "name": "X92",
+   "mode": "bus",
+   "stops": [
+    "ghubaiba",
+    "max"
+   ],
+   "headway": 25,
+   "kmh": 0,
+   "flat_fare": null,
+   "minutes": null,
+   "towards": [
+    "ghubaiba",
+    "max"
+   ],
+   "times": [
+    0,
+    17
    ]
   },
   {
