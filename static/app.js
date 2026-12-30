@@ -1,6 +1,6 @@
-import { TransitMap } from "./map.js?v=6";
-import { logo } from "./logos.js?v=6";
-import { EMIRATES, plate } from "./emirates.js?v=6";
+import { TransitMap } from "./map.js?v=7";
+import { logo } from "./logos.js?v=7";
+import { EMIRATES, plate } from "./emirates.js?v=7";
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rihla voice guide</title>
+<title>Rihla: say where, get there</title>
 <meta name="description" content="Plan public transport by voice or by typing, change your mind mid-journey, and ask what the camera sees.">
 <meta name="theme-color" content="#6fd0d0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232d1233'/><path d='M7 24 16 15h9' fill='none' stroke='%23c22e17' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><circle cx='25' cy='15' r='4' fill='%236fd0d0'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Reem+Kufi:wght@500;600&family=Saira+Stencil+One&display=swap">
-<link rel="stylesheet" href="/static/style.css?v=6">
+<link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
 <a class="skip" href="#text">Skip to message box</a>
@@ -24,7 +24,10 @@
 <div id="emirates" role="group" aria-label="Emirates"></div>
 <main class="talk">
   <header>
-    <h1>Rihla <span lang="ar" dir="rtl">رحلة</span></h1>
+    <div class="brand">
+      <h1>Rihla <span lang="ar" dir="rtl">رحلة</span></h1>
+      <p>Say where. Get there.</p>
+    </div>
     <button id="mute" type="button" aria-pressed="true">Voice on</button>
   </header>
   <div class="flow">
@@ -80,6 +83,6 @@
   <div id="marks"></div>
 </section>
 <p id="status" class="sr" role="status"></p>
-<script type="module" src="/static/app.js?v=6"></script>
+<script type="module" src="/static/app.js?v=7"></script>
 </body>
 </html>

@@ -534,7 +534,7 @@ def test_photo_is_not_sent_to_cloud_without_explicit_consent(monkeypatch):
 
 def test_browsers_always_check_for_a_new_version():
     c = TestClient(app)
-    for path in ("/", "/static/app.js?v=6", "/static/map.js?v=6", "/static/logos.js?v=6", "/static/emirates.js?v=6", "/static/style.css?v=6"):
+    for path in ("/", "/static/app.js?v=7", "/static/map.js?v=7", "/static/logos.js?v=7", "/static/emirates.js?v=7", "/static/style.css?v=7"):
         r = c.get(path)
         assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
         assert c.get(path, headers={"If-None-Match": r.headers["etag"]}).status_code in (200, 304)
