@@ -1,5 +1,5 @@
-import { glyph } from "./logos.js?v=8";
-import { EMIRATES, PLATE_H, plate, plateWidth } from "./emirates.js?v=8";
+import { glyph } from "./logos.js?v=9";
+import { EMIRATES, PLATE_H, plate, plateWidth } from "./emirates.js?v=9";
 // A schematic poster map. Positions are drawn for clarity, not to scale.
 const NS = "http://www.w3.org/2000/svg";
 const S = (tag, attrs = {}, ...kids) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.append(...kids); return n; };

@@ -1,12 +1,12 @@
-import { TransitMap } from "./map.js?v=8";
-import { logo } from "./logos.js?v=8";
-import { EMIRATES, plate } from "./emirates.js?v=8";
-import { assist } from "./assist.js?v=8";
+import { TransitMap } from "./map.js?v=9";
+import { logo } from "./logos.js?v=9";
+import { EMIRATES, plate } from "./emirates.js?v=9";
+import { assist } from "./assist.js?v=9";
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const session = newId();
-let config = { gemini: false }, muted = false, heading = null, source = null, busy = false, state = null;
+let config = { gemini: false }, muted = false, heading = null, source = null, busy = false, state = null, turn = 0;
 
 // ---------- voice out ----------
 const synth = window.speechSynthesis;
@@ -126,6 +126,7 @@ async function ask(text, picked = {}, tries = []) {
   // Leave By, Plan B and "take me there" are answered in the page. Everything else goes to the server.
   const words = picked.origin_id === undefined ? extras.hear(text) : text;
   if (words === null) return;
+  const mine = ++turn;
   busy = true; add("me", text);
   const wait = add("it busy", "One moment…");
   try {
@@ -137,16 +138,31 @@ async function ask(text, picked = {}, tries = []) {
       if (!extras.NOT_FOUND.test(out.reply)) out.reply += " This is the closest match I found, so check that it is the right place.";
     }
     if (out.action) out = { ...out, ...(await look(out.action, wait)) };
+    if (mine !== turn) return;             // the trip was cancelled while this was on its way
     wait.remove();
     if (out.state) { out = extras.settleState(before, out); render(out.state); }
     add("it", out.reply, true);
     extras.answered();
   } catch (e) {
+    if (mine !== turn) return;
     wait.remove();
     console.warn("Rihla request failed:", e);
     add("it", "I couldn't reach the Rihla server. Check the connection and ask again.", true);
-  } finally { busy = false; }
+  } finally { if (mine === turn) busy = false; }
 }
+/** Clears the trip at once, also when the server is slow. The server is told before the next question. */
+function cancelTrip() {
+  const done = state?.journey && state.step >= state.journey.legs.length, planned = !!state?.journey;
+  turn++; busy = false; hush();
+  extras.cancelled(state);
+  $("log").replaceChildren(); $("hello").hidden = false;
+  $("from").value = $("to").value = "";
+  render({ ...state, origin: null, destination: null, journey: null, step: 0, options: [], modes: [], blocked: [] });
+  add("it", done ? "Trip finished. Where to next?" : planned ? "Trip cancelled. Where are you going?" : "Cleared. Where are you going?", true);
+  if (matchMedia("(max-width: 900px)").matches) scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("hello").querySelector("h2").focus({ preventScroll: true });
+}
+$("drop").onclick = cancelTrip;
 $("form").onsubmit = (e) => {
   e.preventDefault();
   if (busy) return;
@@ -177,7 +193,8 @@ function render(s) {
     : "Map of the sample network. No route is selected yet. Every station can be chosen here or from the station list. Use the arrow keys to move between stations.";
   map.show(j, s.step);
   if (j) {
-    box.append(el("p", { className: "eyebrow", textContent: "Your trip" }),
+    const atEnd = s.step >= j.legs.length, leaveTrip = (className) => el("button", { type: "button", className, textContent: atEnd ? "Finish trip" : "Cancel", ariaLabel: atEnd ? "Finish this trip" : "Cancel this trip", onclick: cancelTrip });
+    box.append(el("div", { className: "trip-top" }, el("p", { className: "eyebrow", textContent: "Your trip" }), leaveTrip("drop")),
       el("h2", { className: "big", textContent: time(j.minutes) }),
       el("p", { className: "sum" }, `${s.origin} to ${s.destination}. `, el("b", { textContent: dh(j.fare) }), ` fare, ${changes(j.changes)}.`));
     // Metro and bus side by side. Each says so if it needs a ride on the other kind.
@@ -221,7 +238,6 @@ function render(s) {
       if (i === s.step) li.setAttribute("aria-current", "step");
       ol.append(li);
     });
-    const atEnd = s.step >= j.legs.length;
     const end = el("li", { className: `end ${atEnd ? "now" : ""}` }, el("div", {}, atEnd ? el("span", { className: "tag", textContent: "Now" }) : "", el("b", { textContent: s.destination })));
     if (atEnd) end.setAttribute("aria-current", "step");
     ol.append(end);
@@ -229,10 +245,10 @@ function render(s) {
     if (s.blocked.length) box.append(el("p", { className: "off", textContent: `Avoiding ${s.blocked.join(", ")}.` }));
     box.append(el("p", { className: "note", textContent: "Sample network. Times and fares are estimates, not live times. Check the RTA S'hail app before you travel." }), credit());
     const next = el("button", { type: "button", className: "next", textContent: "Next step", hidden: atEnd }); next.dataset.ask = "What's next?";
-    box.append(next);
+    box.append(el("div", { className: "acts" }, leaveTrip("drop"), next));
   }
   extras.drawn(box, s);
-  if (j) box.append(box.querySelector(".next"));
+  if (j) box.append(box.querySelector(".acts"));
   $("marks").replaceChildren(...(s.landmarks.length ? [el("h3", { textContent: "Remembered nearby" }), el("ul", {}, ...s.landmarks.slice(-5).reverse().map((m) => el("li", { textContent: m.name + (m.place ? `, near ${m.place}` : "") })))] : []));
   suggest();
 }
@@ -494,7 +510,7 @@ function draw(objects, signs) {
 
 // ---------- start ----------
 const extras = assist({
-  add, render, closeLook, readPlaces, pick: plan, busy: () => busy, state: () => state,
+  add, render, cancel: cancelTrip, closeLook, readPlaces, pick: plan, busy: () => busy, state: () => state,
   ask: (text, { tries = [] } = {}) => ask(text, { origin_id: "", destination_id: "" }, tries),
 });
 $("map-summary").textContent = "Map of the sample network. No route is selected yet. Every station can be chosen here or from the station list. Use the arrow keys to move between stations.";

@@ -11,6 +11,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const button = (textContent, onclick, className = "") => el("button", { type: "button", textContent, onclick, className });
 const MISSED = /^(?:(?:oh no|sorry|help)[, ]+)?(?:i(?:'ve| have)?|we(?:'ve| have)?) (?:just )?missed (?:my|the|our|this|that) .+$/i;
 const TAKE_ME = /^(?:(?:please )?take me (?:there|here)|go there|(?:please )?(?:translate|read) (?:this|that|it|the \w+) (?:and|then) (?:take me there|go(?: there)?))[?.!]*$/i;
+const CANCEL = /^(?:please )?(?:cancel|discard|end|stop|forget) (?:my |the |this )?(?:trip|journey)[?.!]*$/i;
 const NOT_FOUND = /^I couldn't find .+ on the map/;
 const KEY = "rihla.leave.v1";
 
@@ -18,9 +19,10 @@ const KEY = "rihla.leave.v1";
 export function assist(app) {
   // ---------- the server's copy of the trip ----------
   // Plan B and the guard change the trip in this page first. The server hears about it before the next question.
+  // Cancelling swaps the list for a new one, so each round finishes with the list it started with.
   let owed = [], server = null;
   async function catchUp(post) {
-    while (owed.length) { server = (await post("/api/say", { text: owed[0] })).state; owed.shift(); }
+    while (owed.length) { const list = owed; server = (await post("/api/say", { text: list[0] })).state; list.shift(); }
     return server;
   }
   const settleState = (before, out) => { server = out.state; return keepMine(app.state(), before, out); };
@@ -249,6 +251,7 @@ export function assist(app) {
     hear(text) {
       const clean = text.trim();
       if (TAKE_ME.test(clean)) { app.add("me", clean); takeMe(); return null; }
+      if (CANCEL.test(clean) && (app.state()?.origin || app.state()?.destination)) { app.cancel(); return null; }
       if (MISSED.test(clean) && app.state()?.journey) { missed(clean); return null; }
       const want = parseLeaveBy(clean, Date.now());
       if (!want || !(want.to || app.state()?.journey)) return clean;
@@ -256,11 +259,17 @@ export function assist(app) {
       if (!want.to) { app.add("me", clean); finishLeave(app.state()); return null; }
       return want.from ? `From ${want.from} to ${want.to}` : `Take me to ${want.to}`;
     },
+    /** The trip was cancelled on the page. Its reminder goes too, and the server starts over. */
+    cancelled(s) {
+      owed = ["Start over"]; arrival = null;
+      if (leave && s && leave.origin === s.origin && leave.destination === s.destination) { leave = null; keep(); drawLeave(); }
+    },
     /** After the reply to a question has been shown. */
     answered() { finishLeave(app.state()); },
     /** Adds the cards to a journey that was just drawn. */
     drawn(box, s) {
       near.hidden = !(s.destination && !s.origin);
+      $("drop").hidden = !!s.journey || !(s.destination || s.origin);
       if (!s.destination && !s.origin) arrival = null;
       const j = s.journey, key = j ? JSON.stringify([s.origin, s.destination, j.legs]) : "";
       if (key !== trip) { trip = key; memory = startGuard(); message = ""; if (watch !== null && !j) guardOff(); }

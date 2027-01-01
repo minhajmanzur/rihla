@@ -132,7 +132,8 @@ details p{font-size:17px;margin-top:4px}
 .line{float:right;background:var(--c);color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:2px 9px;margin-left:8px;line-height:1.35}
 .tag{display:inline-block;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:.05em;padding:1px 6px;border-radius:4px;margin-right:6px;text-transform:uppercase;vertical-align:2px}
 .legs .done>div{opacity:.65}.legs .now::after{box-shadow:0 0 0 5px var(--sea)}
-.next{position:sticky;bottom:0;box-shadow:0 0 0 6px #fff,0 26px 0 6px #fff;width:100%;margin-top:14px;background:var(--call);color:#fff;font-weight:700;border-radius:24px;min-height:52px}
+.acts{position:sticky;bottom:0;display:flex;gap:8px;margin-top:14px;background:#fff;box-shadow:0 0 0 6px #fff,0 26px 0 6px #fff}
+.next{flex:1.6;background:var(--call);color:#fff;font-weight:700;border-radius:24px;min-height:52px}
 .next:hover{background:var(--ink)}
 .off{margin-top:12px;font-weight:700;color:#96210f}
 .note{font-size:14px;line-height:1.45;margin-top:12px}
@@ -179,7 +180,7 @@ details p{font-size:17px;margin-top:4px}
   #look{order:2;position:static;width:auto;margin:14px 12px 0;max-height:none;overflow:visible;border-radius:22px;scroll-margin-top:64px}
   .looking #look{order:2}.looking .flow{order:3}.looking #trip{order:4}
   .looking #eye{order:5}.looking #tries{order:6}.looking #voice-note{order:7}.looking #form{order:8}
-  .next{position:static;box-shadow:none}
+  .acts{position:static;box-shadow:none}
   .asks button{font-size:15px}
   #map.on .stop.used:not(.end) text{display:none}
   #map.on .stop.used:not(.end):focus-visible text{display:block}
@@ -233,3 +234,21 @@ svg.logo.metro{background:var(--red);border-radius:50%}svg.logo.green{background
 .place b,.place span,.place small{display:block}.place b{font-size:18px}.place small{font-size:14px;color:var(--ink-soft)}
 #places label{display:block;margin:10px 0 5px;font-weight:600}
 @media (max-width:900px){#near,#leave{order:3;margin:12px 18px 0}.looking #near,.looking #leave{order:5}}
+/* cancel a trip: beside Next step, and on phones also at the top, as the steps are long there */
+.drop{border:2px solid var(--call-dark);border-radius:24px;padding:0 18px;color:var(--call-dark);background:var(--paper);font-weight:700}
+.drop:hover{background:var(--call-dark);color:#fff}
+.acts .drop{flex:1;min-height:52px}
+.trip-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.trip-top .drop{display:none}
+#drop{flex:none;margin-right:20px}
+#hello h2:focus{outline:none}
+/* phones: one bordered panel under the map, with a strip of sand on each side */
+@media (max-width:900px){
+  .trip-top .drop{display:block;min-height:44px}
+  body{position:relative;background:#d88f66}#map{background:var(--sea)}
+  body::before{content:"";position:absolute;z-index:-1;left:9px;right:9px;top:calc(max(50vh,300px) + 72px);top:calc(max(50svh,300px) + 72px);bottom:0;background:var(--sea);border:3px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0}
+  #emirates{padding-bottom:12px}
+  .flow{padding:18px 26px 0}
+  #stations{margin:4px 26px 0}#tries{padding:10px 26px 14px}#eye{margin:8px 26px 4px}#voice-note{margin:0 26px 10px}
+  #near,#leave,#drop{margin:12px 26px 0}#drop{order:3}.looking #drop{order:5}
+  #form{margin:0 20px 10px}#trip,#look{margin:16px 20px 0}
+}

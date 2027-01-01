@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232d1233'/><path d='M7 24 16 15h9' fill='none' stroke='%23c22e17' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><circle cx='25' cy='15' r='4' fill='%236fd0d0'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Reem+Kufi:wght@500;600&family=Saira+Stencil+One&display=swap">
-<link rel="stylesheet" href="/static/style.css?v=8">
+<link rel="stylesheet" href="/static/style.css?v=9">
 </head>
 <body>
 <a class="skip" href="#text">Skip to message box</a>
@@ -32,7 +32,7 @@
   </header>
   <div class="flow">
     <div id="hello">
-      <h2>Where are you going?</h2>
+      <h2 tabindex="-1">Where are you going?</h2>
       <p>Ask out loud, or type. Tap any station on the map, or choose from the list. Change your mind whenever you like.</p>
       <ul id="kinds" class="kinds" aria-label="Ways to travel"></ul>
       <p class="credit">Sample network. Times and fares are estimates, not live times. Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p>
@@ -40,6 +40,7 @@
     <div id="log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation" tabindex="0"></div>
   </div>
   <button id="near" type="button" hidden>Start from my nearest station</button>
+  <button id="drop" type="button" class="drop" aria-label="Cancel this trip" hidden>Cancel</button>
   <section id="leave" aria-label="Time to leave" hidden></section>
   <details id="stations">
     <summary>Choose stations from a list</summary>
@@ -87,6 +88,6 @@
   <div id="marks"></div>
 </section>
 <p id="status" class="sr" role="status"></p>
-<script type="module" src="/static/app.js?v=8"></script>
+<script type="module" src="/static/app.js?v=9"></script>
 </body>
 </html>
