@@ -1,6 +1,7 @@
-import { TransitMap } from "./map.js?v=7";
-import { logo } from "./logos.js?v=7";
-import { EMIRATES, plate } from "./emirates.js?v=7";
+import { TransitMap } from "./map.js?v=8";
+import { logo } from "./logos.js?v=8";
+import { EMIRATES, plate } from "./emirates.js?v=8";
+import { assist } from "./assist.js?v=8";
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -118,17 +119,28 @@ async function post(path, body) {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
-async function ask(text, picked = {}) {
+async function ask(text, picked = {}, tries = []) {
   text = (text || "").trim();
   if (!text || busy) return;
-  busy = true; hush(); add("me", text);
+  hush();
+  // Leave By, Plan B and "take me there" are answered in the page. Everything else goes to the server.
+  const words = picked.origin_id === undefined ? extras.hear(text) : text;
+  if (words === null) return;
+  busy = true; add("me", text);
   const wait = add("it busy", "One moment…");
   try {
-    let out = await post("/api/say", { text, ...picked });
+    const before = await extras.catchUp(post);
+    let out = await post("/api/say", { text: words, ...picked });
+    for (const t of tries) {
+      if (!extras.NOT_FOUND.test(out.reply)) break;
+      out = await post("/api/say", { text: t });
+      if (!extras.NOT_FOUND.test(out.reply)) out.reply += " This is the closest match I found, so check that it is the right place.";
+    }
     if (out.action) out = { ...out, ...(await look(out.action, wait)) };
     wait.remove();
-    if (out.state) render(out.state);
+    if (out.state) { out = extras.settleState(before, out); render(out.state); }
     add("it", out.reply, true);
+    extras.answered();
   } catch (e) {
     wait.remove();
     console.warn("Rihla request failed:", e);
@@ -219,13 +231,15 @@ function render(s) {
     const next = el("button", { type: "button", className: "next", textContent: "Next step", hidden: atEnd }); next.dataset.ask = "What's next?";
     box.append(next);
   }
+  extras.drawn(box, s);
+  if (j) box.append(box.querySelector(".next"));
   $("marks").replaceChildren(...(s.landmarks.length ? [el("h3", { textContent: "Remembered nearby" }), el("ul", {}, ...s.landmarks.slice(-5).reverse().map((m) => el("li", { textContent: m.name + (m.place ? `, near ${m.place}` : "") })))] : []));
   suggest();
 }
 function suggest() {
   const s = state;
-  const list = !s?.journey ? ["Find me the cheapest way to reach Dubai Mall from Sharjah, and explain where I need to change buses.", "Take me from Deira City Centre to Mall of the Emirates", "What is in front of me?"]
-    : [s.journey.legs.some((l) => l.kind === "visit") ? "Skip the extra stop" : "Actually, I need to stop at a pharmacy first", `The ${s.journey.legs.find((l) => l.kind === "ride")?.line_name || "Red Line"} is not running`, "Can I safely reach the pedestrian crossing?"];
+  const list = !s?.journey ? ["Find me the cheapest way to reach Dubai Mall from Sharjah, and explain where I need to change buses.", "I must be at Mall of the Emirates by 9 from Deira City Centre", "What is in front of me?"]
+    : [s.journey.legs.some((l) => l.kind === "visit") ? "Skip the extra stop" : "Actually, I need to stop at a pharmacy first", `I missed my ${s.journey.legs.slice(s.step).find((l) => l.kind === "ride")?.mode === "bus" ? "bus" : "train"}`, "Can I safely reach the pedestrian crossing?"];
   $("tries").replaceChildren(...list.map((t) => { const b = el("button", { type: "button", textContent: t }); b.dataset.ask = t; return b; }));
 }
 
@@ -332,14 +346,23 @@ addEventListener("deviceorientationabsolute", compass);
 addEventListener("deviceorientation", compass);
 
 const script = (src) => new Promise((ok, no) => document.head.append(el("script", { src, onload: ok, onerror: () => no(new Error(src)) })));
+let engine = null;
+const readers = {};
+/** Reads text in one language on this device: "eng" or "ara". */
+function reader(lang) {
+  engine ??= script("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").catch((e) => { engine = null; throw e; });
+  return readers[lang] ??= engine.then(() => Tesseract.createWorker(lang)).then(async (w) => {
+    await w.setParameters({ tessedit_pageseg_mode: "11" });      // scattered text, as on street signs
+    return w;
+  }).catch((e) => { delete readers[lang]; throw e; });
+}
 let models = null;
 function loadModels() {
   models ??= (async () => {
-    const reader = script("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(() => Tesseract.createWorker("eng"));
+    const text = reader("eng");
     await script("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");
     await script("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");
-    const [finder, ocr] = await Promise.all([cocoSsd.load(), reader]);
-    await ocr.setParameters({ tessedit_pageseg_mode: "11" });      // scattered text, as on street signs
+    const [finder, ocr] = await Promise.all([cocoSsd.load(), text]);
     return { finder, ocr };
   })().catch((e) => { models = null; throw e; });
   return models;
@@ -384,10 +407,10 @@ function flatten(c, light) {
   g.putImageData(img, 0, 0);
   return out;
 }
-async function readSigns(ocr, c, thorough) {
+async function readSigns(ocr, c, thorough, letters = /[a-z]{3}|E\s?\d{2,3}|\d{2}/i) {
   // Plain first. If nothing is found, look for light text on dark, then dark on light.
   for (const make of thorough ? [() => c, () => flatten(c, true), () => flatten(c, false)] : [() => c]) {
-    const lines = (await ocr.recognize(make())).data.lines.filter((l) => l.confidence > 50 && /[a-z]{3}|E\s?\d{2,3}|\d{2}/i.test(l.text));
+    const lines = (await ocr.recognize(make())).data.lines.filter((l) => l.confidence > 50 && letters.test(l.text));
     if (lines.length) return lines;
   }
   return [];
@@ -401,6 +424,28 @@ async function detect(c, thorough) {
     signs: lines.map((l) => ({ text: l.words.filter((w) => w.confidence > 45).map((w) => w.text).join(" ").slice(0, 300), confidence: l.confidence / 100, box: rel(l.bbox.x0, l.bbox.y0, l.bbox.x1 - l.bbox.x0, l.bbox.y1 - l.bbox.y0) }))
       .filter((s) => s.confidence > 0.4 && s.text.replace(/\W/g, "").length > 1).slice(0, 40),
   };
+}
+/** The text of a hotel card, ticket or address, in English and Arabic. Null when there is no picture yet. */
+async function readPlaces() {
+  eye(true);
+  if (!source) {
+    try { await startCamera(); add("it", "Fill the picture with the name or address, then press Take me there.", true); }
+    catch (e) { const text = noCamera(e); camNote(text); add("it", text, true); }
+    return null;
+  }
+  busy = true; camNote("");
+  const wait = add("it busy", readers.ara ? "Reading the picture…" : "Loading the English and Arabic readers for the first time…");
+  try {
+    const c = frame(1600), rel = (b) => [b.x0 / c.width, b.y0 / c.height, (b.x1 - b.x0) / c.width, (b.y1 - b.y0) / c.height];
+    const [eng, ara] = await Promise.all([reader("eng"), reader("ara")]);
+    const [latin, arabic] = await Promise.all([readSigns(eng, c, true), readSigns(ara, c, true, /[\u0600-\u06FF]{3}/)]);
+    const lines = (all, more) => all.map((l) => ({ text: l.words.filter((w) => w.confidence > 45).map((w) => w.text).join(" "), box: rel(l.bbox), ...more })).filter((l) => l.text);
+    return [...lines(latin, {}), ...lines(arabic, { arabic: true })];
+  } catch (e) {
+    console.warn("Rihla could not load the text readers:", e);
+    add("it", "I couldn't load the text readers. Check the connection and try again, or type the address.", true);
+    return null;
+  } finally { wait.remove(); busy = false; }
 }
 async function look(action, wait) {
   eye(true);
@@ -448,6 +493,10 @@ function draw(objects, signs) {
 }
 
 // ---------- start ----------
+const extras = assist({
+  add, render, closeLook, readPlaces, pick: plan, busy: () => busy, state: () => state,
+  ask: (text, { tries = [] } = {}) => ask(text, { origin_id: "", destination_id: "" }, tries),
+});
 $("map-summary").textContent = "Map of the sample network. No route is selected yet. Every station can be chosen here or from the station list. Use the arrow keys to move between stations.";
 suggest();
 fetch("/api/config").then((r) => r.json()).then((c) => {

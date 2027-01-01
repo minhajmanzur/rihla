@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232d1233'/><path d='M7 24 16 15h9' fill='none' stroke='%23c22e17' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><circle cx='25' cy='15' r='4' fill='%236fd0d0'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Reem+Kufi:wght@500;600&family=Saira+Stencil+One&display=swap">
-<link rel="stylesheet" href="/static/style.css?v=7">
+<link rel="stylesheet" href="/static/style.css?v=8">
 </head>
 <body>
 <a class="skip" href="#text">Skip to message box</a>
@@ -39,6 +39,8 @@
     </div>
     <div id="log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation" tabindex="0"></div>
   </div>
+  <button id="near" type="button" hidden>Start from my nearest station</button>
+  <section id="leave" aria-label="Time to leave" hidden></section>
   <details id="stations">
     <summary>Choose stations from a list</summary>
     <form id="pick-form" aria-label="Choose stations">
@@ -64,7 +66,7 @@
     <video id="video" playsinline muted hidden></video>
     <img id="photo" alt="The photo you chose" hidden>
     <canvas id="boxes" aria-hidden="true"></canvas>
-    <p id="cam-empty">Turn on the camera or choose a photo, then ask about it.</p>
+    <p id="cam-empty">Turn on the camera or choose a photo, then ask about it or press Take me there.</p>
   </div>
   <p id="cam-msg" class="cam-msg" role="status" hidden></p>
   <div class="asks" role="group" aria-label="Questions about the picture">
@@ -77,12 +79,14 @@
     <button id="file-btn" type="button">Choose photo</button>
     <input id="file" type="file" accept="image/*" hidden>
   </div>
+  <button id="place-btn" type="button">Take me there<small>Point at a hotel card, ticket or address, in English or Arabic</small></button>
+  <div id="places" role="region" aria-label="Places in the picture" hidden></div>
   <p class="warn"><b>Rihla can be wrong or miss things.</b> Never rely on it to decide whether it is safe to move, cross or board.</p>
   <p id="mode" class="note"></p>
   <p class="credit">Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p>
   <div id="marks"></div>
 </section>
 <p id="status" class="sr" role="status"></p>
-<script type="module" src="/static/app.js?v=7"></script>
+<script type="module" src="/static/app.js?v=8"></script>
 </body>
 </html>

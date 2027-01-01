@@ -48,6 +48,7 @@ To add Gemini, copy `.env.example` to `.env` and set `GOOGLE_API_KEY`. Rihla the
 | Options | "What are my other options", "show me the fastest route", "where do I change?" |
 | Interrupt | "I need a pharmacy first", "skip the pharmacy", "take me to Dubai Frame instead" |
 | Metro or bus | "Show me the bus journey", "from Union to Dubai Mall by metro", "bus only" |
+| Arrive on time | "I must be at Union by 9 from DMCC", "I must be there by 9" |
 | Disruption | "The Red Line is closed", "E306 is running again", "I missed my bus" |
 | Progress | "What's next?", "repeat", "I'm at Union" |
 | Look | "What is in front of me?", "Read the sign", "Is this my bus?", "Find the bus", "Where is the entrance?" |
@@ -60,6 +61,15 @@ You can also press any station on the map, or open **Choose stations from a list
 Press Speak, or the space bar, to talk over Rihla. Escape stops it speaking.
 
 For each plan, Rihla offers four ways to travel: fastest, cheapest, fewest changes and least walking. Each shows the time, the fare in AED, the number of changes and step-by-step directions.
+
+## Travel helpers
+
+- **Point and Translate, then Go:** open the camera, point it at a hotel card, ticket or address in English or Arabic, and press **Take me there**. The picture is read on your device. Only the words you choose are sent to find an address.
+- **Leave By:** works back from your arrival time, adds spare time and says when to leave. The reminder needs the page to stay open, so you can also add it to your calendar.
+- **Plan B Ready:** a backup route is worked out in the page for each trip. Say "I missed my bus" and it switches at once, even without a connection.
+- **Wrong Way Guard:** uses your location to warn you if you travel the wrong way or are about to miss your stop. Keep the page open with the screen on. Your location is not sent.
+
+The rules for these are shared with the phone app. `node scripts/build_shared.mjs ../mobile` copies them to `static/shared`.
 
 ## Safety and honesty
 
